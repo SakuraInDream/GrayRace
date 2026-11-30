@@ -27,6 +27,7 @@ namespace SD.GrayRace
         public static HediffDef GR_Overclock_Brain;
         public static HediffDef GR_Overclock_Eye;
         public static HediffDef GR_Overclock_Ear;
+        public static HediffDef GR_Hediff_Thruster;
 
         // JobDefs
         public static JobDef GR_ConsumeMetal;
