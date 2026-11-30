@@ -1,7 +1,5 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
-using System.Reflection.Emit;
 using HarmonyLib;
 using RimWorld;
 using SD.GrayRace.Defs;
@@ -9,56 +7,22 @@ using Verse;
 
 namespace SD.GrayRace.HarmonyPatches;
 
-[HarmonyPatch(typeof(ResearchProjectDef))]
+[HarmonyPatch(typeof(ResearchProjectDef), nameof(ResearchProjectDef.UnlockedDefs), MethodType.Getter)]
 public static class ResearchProjectDefPatches
 {
     // 缓存
     private static Dictionary<ResearchProjectDef, List<Def>> extraByProject;
 
-    [HarmonyPatch(nameof(ResearchProjectDef.UnlockedDefs), MethodType.Getter)]
-    [HarmonyTranspiler]
-    public static IEnumerable<CodeInstruction> UnlockedDefsTranspiler(IEnumerable<CodeInstruction> instructions)
-    {
-        FieldInfo cachedUnlockedDefsField = AccessTools.Field(typeof(ResearchProjectDef), "cachedUnlockedDefs");
-        MethodInfo injectMethod = AccessTools.Method(typeof(ResearchProjectDefPatches), nameof(InjectGrayRaceUpgrades));
-
-        bool injected = false;
-        // Log.Message("I'm in 000");
-
-        foreach (var instruction in instructions)
-        {
-            yield return instruction;
-
-            if (!injected
-                && instruction.opcode == OpCodes.Stfld
-                && instruction.operand is FieldInfo fi
-                && fi.Name == "cachedUnlockedDefs")
-            {
-                // Log.Message("I'm in 001");
-                // __instance
-                yield return new CodeInstruction(OpCodes.Ldarg_0);
-
-                // __instance.cachedUnlockedDefs
-                yield return new CodeInstruction(OpCodes.Ldarg_0);
-                yield return new CodeInstruction(OpCodes.Ldfld, cachedUnlockedDefsField);
-
-                // InjectGrayRaceUpgrades(__instance, __instance.cachedUnlockedDefs)
-                yield return new CodeInstruction(OpCodes.Call, injectMethod);
-
-                injected = true;
-            }
-        }
-        // Log.Message("I'm in 002");
-    }
-
-    public static void InjectGrayRaceUpgrades(ResearchProjectDef project, List<Def> list)
+    [HarmonyInfix(typeof(ResearchProjectDef), "cachedUnlockedDefs", InnerTargetKind.FieldWrite)]
+    [HarmonyPostfix]
+    public static void InjectGrayRaceUpgrades(ResearchProjectDef __instance, List<Def> value)
     {
         EnsureCache();
 
-        if (extraByProject.TryGetValue(project, out List<Def> extras))
+        if (extraByProject.TryGetValue(__instance, out List<Def> extras))
         {
-            list.AddRange(extras);
-            list.SortBy(x => x.label);
+            value.AddRange(extras);
+            value.SortBy(x => x.label);
         }
     }
 
