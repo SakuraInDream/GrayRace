@@ -49,7 +49,6 @@ public class GrayMechDrydockCanvasRenderer
 
     internal void DrawSlotBay(Rect rect)
     {
-#if RIMWORLD_1_7
         // 1.7 新引擎下 wrapMode 在此处失效，改为手动逐块 UV 对齐。
         float tileWidth = DesignerGridBackground.width;
         float tileHeight = DesignerGridBackground.height;
@@ -68,14 +67,6 @@ public class GrayMechDrydockCanvasRenderer
                 GUI.DrawTextureWithTexCoords(new Rect(x, y, width, height), DesignerGridBackground, new Rect(0f, 0f, width / tileWidth, height / tileHeight));
             }
         }
-#else
-        // 1.6 仍使用 wrapMode.Repeat + 一次绘制。
-        DesignerGridBackground.wrapMode = TextureWrapMode.Repeat;
-        GUI.DrawTextureWithTexCoords(
-            rect,
-            DesignerGridBackground,
-            new Rect(0f, 0f, rect.width / DesignerGridTileSize, rect.height / DesignerGridTileSize));
-#endif
     }
 
     internal void DrawDisabledSlotWidget(Rect rect, Color accent)
