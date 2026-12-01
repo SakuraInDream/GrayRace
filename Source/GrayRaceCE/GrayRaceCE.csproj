@@ -1,47 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <IsWindows Condition="$([System.OperatingSystem]::IsWindows())">true</IsWindows>
-    <IsLinux Condition="$([System.OperatingSystem]::IsLinux())">true</IsLinux>
-    <IsOSX Condition="$([System.OperatingSystem]::IsMacOS())">true</IsOSX>
-    <IsWSL Condition="'$(WSL_DISTRO_NAME)' != ''">true</IsWSL>
+    <RimWorldVersion>1.7</RimWorldVersion>
   </PropertyGroup>
 
   <!-- 复用主项目的 RimWorld 路径配置；也可以在 Local.props 里直接指定 RimWorldPath / CombatExtendedAssembly -->
   <Import Project="..\GrayRace\Local.props" Condition="Exists('..\GrayRace\Local.props')" />
-  <Import Project="Local.props" Condition="Exists('Local.props')" />
-
-  <PropertyGroup Condition=" '$(RimWorldPath)' == '' ">
-    <RimWorldPath>$(RIMWORLD_DIR)</RimWorldPath>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(IsWindows)' == 'true'">
-    <RegSteamPath>$(registry:HKEY_CURRENT_USER\Software\Valve\Steam@SteamPath)\steamapps</RegSteamPath>
-    <SteamLibraryPath Condition="'$(SteamLibraryPath)' == '' and Exists('$(RegSteamPath)/common/RimWorld')">$(RegSteamPath)</SteamLibraryPath>
-    <SteamLibraryPath Condition="'$(SteamLibraryPath)' == ''">C:/Program Files (x86)/Steam/steamapps</SteamLibraryPath>
-    <RimWorldPath Condition="'$(RimWorldPath)' == ''">$(SteamLibraryPath)/common/RimWorld</RimWorldPath>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(IsWSL)' == 'true'">
-    <RimWorldPath Condition="'$(RimWorldPath)' == ''">/mnt/g/RimWorldMods/RimWorld</RimWorldPath>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(IsLinux)' == 'true' and '$(IsWSL)' != 'true'">
-    <RimWorldPath Condition="'$(RimWorldPath)' == ''">$(HOME)/.local/share/Steam/steamapps/common/RimWorld</RimWorldPath>
-  </PropertyGroup>
-
-  <PropertyGroup>
-    <RimWorldVersionFile>$(RimWorldPath)/Version.txt</RimWorldVersionFile>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="Exists('$(RimWorldVersionFile)')">
-    <RawVersionContent>$([System.IO.File]::ReadAllText('$(RimWorldVersionFile)'))</RawVersionContent>
-    <RimWorldVersion>$([System.Text.RegularExpressions.Regex]::Match($(RawVersionContent), '^\d+\.\d+'))</RimWorldVersion>
-  </PropertyGroup>
-
-  <PropertyGroup Condition=" '$(RimWorldVersion)' == '' ">
-    <RimWorldVersion>1.6</RimWorldVersion>
-  </PropertyGroup>
-
   <!-- CE 本体程序集：优先本地 Mods/CombatExtended，其次 Steam 创意工坊 -->
   <PropertyGroup>
     <CombatExtendedAssembly Condition="'$(CombatExtendedAssembly)' == '' and Exists('$(RimWorldPath)/Mods/CombatExtended/Assemblies/CombatExtended.dll')">$(RimWorldPath)\Mods\CombatExtended\Assemblies\CombatExtended.dll</CombatExtendedAssembly>
@@ -80,7 +43,6 @@
   <ItemGroup Condition="'$(RimWorldVersion)' == '1.7'">
     <Reference Include="$(RimWorldPath)\Assembly-CSharp.dll" Private="False" />
     <Reference Include="$(RimWorldPath)\UnityStubs.dll" Private="False" />
-    <ProjectReference Include="..\BuildTools\UnityEngine.CoreModule.Ref\UnityEngine.CoreModule.Ref.csproj" Private="false" />
   </ItemGroup>
 
   <ItemGroup Condition="!Exists('$(CombatExtendedAssembly)')">
@@ -94,7 +56,4 @@
     <Reference Include="$(CombatExtendedAssembly)" Private="False" Condition="Exists('$(CombatExtendedAssembly)')" />
   </ItemGroup>
 
-  <Target Name="WarnMissingCE" BeforeTargets="Build" Condition="!Exists('$(CombatExtendedAssembly)')">
-    <Warning Text="Combat Extended assembly not found at '$(CombatExtendedAssembly)'. GrayRaceCE will be built without CE support; set CombatExtendedAssembly in Local.props." />
-  </Target>
 </Project>
