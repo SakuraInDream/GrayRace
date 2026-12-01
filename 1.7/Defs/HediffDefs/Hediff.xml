@@ -32,6 +32,7 @@
     <description>You should not be seeing this.</description>
     <isBad>false</isBad>
     <preventsDeath>false</preventsDeath>
+    <keepOnBodyPartRestoration>True</keepOnBodyPartRestoration>
     <stages>
       <li>
         <capMods>
@@ -46,6 +47,9 @@
         </statFactors>
         <becomeVisible>false</becomeVisible>
         <minSeverity>0</minSeverity>
+        <disablesNeeds>
+          <li>Food</li>
+        </disablesNeeds>
       </li>
     </stages>
   </HediffDef>

@@ -9,14 +9,8 @@
       <EnergyShieldEnergyMax>0</EnergyShieldEnergyMax>
       <EnergyShieldRechargeRate>0</EnergyShieldRechargeRate>
       <StaggerDurationFactor>0</StaggerDurationFactor>
+      <MechEnergyUsageFactor>0</MechEnergyUsageFactor>
     </statBases>
-    <modExtensions>
-      <li Class="SD.GrayRace.HarmonyPatches.DisableNeeds">
-        <disabledNeeds>
-          <li>MechEnergy</li>
-        </disabledNeeds>
-      </li>
-    </modExtensions>
     <race>
       <body>GR_MechBody</body>
       <intelligence>ToolUser</intelligence>

@@ -17,13 +17,6 @@
       <!-- 超频/升级面板 -->
       <li>SD.GrayRace.ITabs.ITab_GrayRaceUpgrade</li>
     </inspectorTabs>
-    <modExtensions>
-      <li Class="SD.GrayRace.HarmonyPatches.DisableNeeds">
-        <disabledNeeds>
-          <li>Food</li>
-        </disabledNeeds>
-      </li>
-    </modExtensions>
   </ThingDef>
 
   <AlienRace.ThingDef_AlienRace ParentName="Gray_PawnBase">
