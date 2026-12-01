@@ -418,14 +418,13 @@ public class CompGrayMechAssemblyBay : ThingComp, IThingHolder
         reason = string.Empty;
 
         Map map = parent.MapHeld;
-        if (map?.mapPawns?.FreeColonists == null)
+        List<Pawn> colonists = map?.mapPawns?.FreeColonists;
+        if (colonists == null)
         {
             reason = "No colonist available.";
             return false;
         }
 
-        List<Pawn> colonists = map.mapPawns.FreeColonists;
-        Pawn fallback = null;
         float bandwidthCost = GetBandwidthCost(designSnapshot?.chassis?.ProducedRace);
         for (int i = 0; i < colonists.Count; i++)
         {
@@ -435,40 +434,14 @@ public class CompGrayMechAssemblyBay : ThingComp, IThingHolder
                 continue;
             }
 
-            fallback ??= colonist;
-            if (!recipe.mechanitorOnlyRecipe)
+            if (!recipe.mechanitorOnlyRecipe || (MechanitorUtility.IsMechanitor(colonist) && HasAvailableQueuedBandwidth(colonist, bandwidthCost)))
             {
-                mechanitor = fallback;
+                mechanitor = colonist;
                 return true;
             }
-
-            if (!MechanitorUtility.IsMechanitor(colonist))
-            {
-                continue;
-            }
-
-            if (!HasAvailableQueuedBandwidth(colonist, bandwidthCost))
-            {
-                continue;
-            }
-
-            mechanitor = colonist;
-            return true;
         }
 
-        if (!recipe.mechanitorOnlyRecipe)
-        {
-            if (fallback != null)
-            {
-                mechanitor = fallback;
-                return true;
-            }
-
-            reason = "No colonist available.";
-            return false;
-        }
-
-        reason = "没有拥有足够带宽的机械师";
+        reason = recipe.mechanitorOnlyRecipe ? "没有拥有足够带宽的机械师" : "No colonist available.";
         return false;
     }
 
@@ -545,6 +518,9 @@ public class CompGrayMechAssemblyBay : ThingComp, IThingHolder
             null,
             0f,
             DevelopmentalStage.Newborn));
+
+        // 初始化机械体能量为100%
+        mech.needs.energy.CurLevelPercentage = 1f;
 
         mech.TryGetComp<CompGrayMechLoadout>()?.ApplyDesign(completedOrder.designSnapshot);
 
