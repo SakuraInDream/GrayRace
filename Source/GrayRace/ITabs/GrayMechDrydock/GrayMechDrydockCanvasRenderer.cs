@@ -9,35 +9,26 @@ namespace SD.GrayRace.ITabs;
 public class GrayMechDrydockCanvasRenderer
 {
     private const string DesignerGridTexturePath = "UI/GrayMechDrydock/DesignerGridTile";
-#if !RIMWORLD_1_7
     private const float DesignerGridTileSize = 136f;
-#endif
 
-    // 不能在静态字段初始化时加载贴图：该类可能被非主线程提前触碰。
-    // 改为在 DrawSlotBay（UI 主线程）首次调用时懒加载。
-    private static Texture2D designerGridTexture;
-    private static bool designerGridTextureInitialized;
+    private Texture2D designerGridTexture;
 
-    // private static void DrawCornerBracket(float x, float y, float size, bool left, bool top)
-    // {
-    //     float x2 = left ? x + size : x - size;
-    //     float y2 = top ? y + size : y - size;
-    //     Widgets.DrawLine(new Vector2(x, y), new Vector2(x2, y), GrayMechDrydockTabStyle.HeaderLineColor, 2f);
-    //     Widgets.DrawLine(new Vector2(x, y), new Vector2(x, y2), GrayMechDrydockTabStyle.HeaderLineColor, 2f);
-    // }
+    public Texture2D DesignerGridBackground
+    {
+        get
+        {
+            if (designerGridTexture == null)
+            {
+                designerGridTexture = ContentFinder<Texture2D>.Get(DesignerGridTexturePath, false);
+            }
+
+            return designerGridTexture;
+        }
+    }
 
     internal void DrawCanvasFrame(Rect rect)
     {
         Widgets.DrawBoxSolidWithOutline(rect, new Color(0f, 0f, 0f, 0f), GrayMechDrydockTabStyle.HullOutline, 2);
-
-        // 花里胡哨的没啥用
-        // Widgets.DrawBoxSolid(new Rect(rect.x + 1f, rect.y + 1f, rect.width - 2f, 5f), GrayMechDrydockTabStyle.HeaderLineColor);
-        // Widgets.DrawBoxSolid(new Rect(rect.x + 1f, rect.yMax - 6f, rect.width - 2f, 3f), new Color(GrayMechDrydockTabStyle.HeaderLineColor.r, GrayMechDrydockTabStyle.HeaderLineColor.g, GrayMechDrydockTabStyle.HeaderLineColor.b, 0.3f));
-
-        // DrawCornerBracket(rect.x + 9f, rect.y + 9f, 20f, true, true);
-        // DrawCornerBracket(rect.xMax - 9f, rect.y + 9f, 20f, false, true);
-        // DrawCornerBracket(rect.x + 9f, rect.yMax - 9f, 20f, true, false);
-        // DrawCornerBracket(rect.xMax - 9f, rect.yMax - 9f, 20f, false, false);
     }
 
     internal void DrawShipPreview(Rect rect, GrayMechDesignSnapshot draft)
@@ -58,17 +49,9 @@ public class GrayMechDrydockCanvasRenderer
 
     internal void DrawSlotBay(Rect rect)
     {
-        Texture2D texture = GetDesignerGridTexture();
-        if (texture == null)
-        {
-            Widgets.DrawBoxSolid(rect, new Color(GrayMechDrydockTabStyle.CardFill.r, GrayMechDrydockTabStyle.CardFill.g, GrayMechDrydockTabStyle.CardFill.b, 0.84f));
-            return;
-        }
-
-#if RIMWORLD_1_7
         // 1.7 新引擎下 wrapMode 在此处失效，改为手动逐块 UV 对齐。
-        float tileWidth = texture.width;
-        float tileHeight = texture.height;
+        float tileWidth = DesignerGridBackground.width;
+        float tileHeight = DesignerGridBackground.height;
 
         for (float y = rect.y; y < rect.yMax; y += tileHeight)
         {
@@ -81,35 +64,9 @@ public class GrayMechDrydockCanvasRenderer
                     continue;
                 }
 
-                GUI.DrawTextureWithTexCoords(new Rect(x, y, width, height), texture,
-                    new Rect(0f, 0f, width / tileWidth, height / tileHeight));
+                GUI.DrawTextureWithTexCoords(new Rect(x, y, width, height), DesignerGridBackground, new Rect(0f, 0f, width / tileWidth, height / tileHeight));
             }
         }
-#else
-        // 1.6 仍使用 wrapMode.Repeat + 一次绘制。
-        texture.wrapMode = TextureWrapMode.Repeat;
-        GUI.DrawTextureWithTexCoords(
-            rect,
-            texture,
-            new Rect(0f, 0f, rect.width / DesignerGridTileSize, rect.height / DesignerGridTileSize));
-#endif
-    }
-
-    private static Texture2D GetDesignerGridTexture()
-    {
-        if (designerGridTextureInitialized)
-        {
-            return designerGridTexture;
-        }
-
-        designerGridTextureInitialized = true;
-        designerGridTexture = ContentFinder<Texture2D>.Get(DesignerGridTexturePath, false);
-        if (designerGridTexture == BaseContent.BadTex)
-        {
-            designerGridTexture = null;
-        }
-
-        return designerGridTexture;
     }
 
     internal void DrawDisabledSlotWidget(Rect rect, Color accent)

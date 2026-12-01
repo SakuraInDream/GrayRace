@@ -20,11 +20,6 @@ public class CompProperties_AbilityNanitesCost : AbilityCompProperties
             yield return error;
         }
 
-        if (nanitesCost < 0f)
-        {
-            yield return "nanitesCost cannot be negative";
-        }
-
         if (!typeof(Ability_NaniteCost).IsAssignableFrom(parentDef.abilityClass))
         {
             yield return "CompProperties_AbilityNanitesCost requires abilityClass assignable to SD.GrayRace.Abilities.Ability_NaniteCost";

@@ -9,18 +9,8 @@
       <EnergyShieldEnergyMax>0</EnergyShieldEnergyMax>
       <EnergyShieldRechargeRate>0</EnergyShieldRechargeRate>
       <StaggerDurationFactor>0</StaggerDurationFactor>
-      <MeleeDodgeChance>0.5</MeleeDodgeChance>
-      <PsychicSensitivity>0</PsychicSensitivity>
+      <MechEnergyUsageFactor>0</MechEnergyUsageFactor>
     </statBases>
-    <tools Inherit="False" />
-    <modExtensions>
-      <li Class="SD.GrayRace.HarmonyPatches.DisableNeeds">
-        <disabledNeeds>
-          <li>MechEnergy</li>
-        </disabledNeeds>
-      </li>
-      <li Class="SD.GrayRace.DefModExtensions.TerrainSkipExtension" />
-    </modExtensions>
     <race>
       <body>GR_MechBody</body>
       <intelligence>ToolUser</intelligence>
