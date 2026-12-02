@@ -91,7 +91,6 @@
     <description>A fixed extra-large slot for spinal weapon modules.</description>
     <componentType>Weapon</componentType>
     <slotSize>GR_MechSlotSize_ExtraLarge</slotSize>
-    <isFixed>true</isFixed>
     <designerColor>(0.42, 0.22, 0.62)</designerColor>
   </SD.GrayRace.Defs.GRMechSlotDef>
 
@@ -102,7 +101,6 @@
     <description>A fixed slot for Titan-grade weapon modules.</description>
     <componentType>Weapon</componentType>
     <slotSize>GR_MechSlotSize_Titanic</slotSize>
-    <isFixed>true</isFixed>
     <designerColor>(0.62, 0.51, 0.38)</designerColor>
   </SD.GrayRace.Defs.GRMechSlotDef>
 

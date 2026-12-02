@@ -27,10 +27,6 @@ public class GRMechSlotEntry
 
     public GRMechSlotSizeDef slotSize => slotDef?.slotSize;
 
-    public bool HasSizedSlot => slotDef?.HasSizedSlot ?? false;
-
-    public bool isFixed => slotDef?.isFixed ?? false;
-
     public string glyph => slotDef?.DisplayGlyph ?? string.Empty;
 
     public Color designerColor => slotDef?.designerColor ?? Color.white;

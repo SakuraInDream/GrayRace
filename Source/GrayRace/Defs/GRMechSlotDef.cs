@@ -9,7 +9,6 @@ public class GRMechSlotDef : Def
     public GRMechSlotComponentType componentType;
     public GRMechComponentSetDef requiredComponentSet;
     public GRMechSlotSizeDef slotSize;
-    public bool isFixed;
     public Color designerColor = Color.white;
     [NoTranslate]
     public string glyph;
