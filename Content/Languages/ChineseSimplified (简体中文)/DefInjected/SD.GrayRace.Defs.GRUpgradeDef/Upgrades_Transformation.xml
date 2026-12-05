@@ -31,9 +31,4 @@
   <!-- EN: . -->
   <GR_Transform_Torso_NaniteDecompositionField.description>TODO</GR_Transform_Torso_NaniteDecompositionField.description>
   
-  <!-- EN: Thruster -->
-  <GR_Transform_Torso_Thruster.label>源质推进器（待优化）</GR_Transform_Torso_Thruster.label>
-  <!-- EN: . -->
-  <GR_Transform_Torso_Thruster.description>TODO</GR_Transform_Torso_Thruster.description>
-  
 </LanguageData>

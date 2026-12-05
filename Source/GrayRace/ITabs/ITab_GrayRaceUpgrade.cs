@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
@@ -12,16 +11,16 @@ namespace SD.GrayRace.ITabs;
 public class ITab_GrayRaceUpgrade : ITab
 {
     private Pawn _cachedPawn;
-    private List<BasePageITab> _pages = new List<BasePageITab>()
+    private readonly List<BasePageITab> _pages = new List<BasePageITab>()
     {
         new Page_Overclock(),
         new Page_Upgrade()
     };
     private int _currentPageIndex = 0;
 
-    private const float PanelWidth = 630f;
-    private const float PanelHeight = 480f;
-    private const float Margin = 10f;
+    private const float PanelWidth = 760f;
+    private const float PanelHeight = 540f;
+    private const float TopBarHeight = 40f;
 
     public ITab_GrayRaceUpgrade()
     {
@@ -29,63 +28,88 @@ public class ITab_GrayRaceUpgrade : ITab
         labelKey = _pages.FirstOrDefault()?.PageLabel;
     }
 
+    public override bool IsVisible => base.IsVisible && SelPawn.IsGrayRace() && !SelPawn.Dead && SelPawn.IsPlayerControlled;
+
     protected override void FillTab()
     {
         if (SelPawn != _cachedPawn)
         {
             _cachedPawn = SelPawn;
-            foreach (var page in _pages)
+            foreach (BasePageITab page in _pages)
             {
                 page.Initialize(SelPawn);
             }
         }
 
-        Rect rect = new Rect(0f, 0f, size.x, size.y).ContractedBy(Margin);
+        Color oldColor = GUI.color;
+        TextAnchor oldAnchor = Text.Anchor;
+        GameFont oldFont = Text.Font;
+        bool oldWrap = Text.WordWrap;
 
-        Rect headerRect = new Rect(rect.x, rect.y, rect.width, 30f);
-        DrawModeSwitcher(headerRect);
+        try
+        {
+            Rect rect = NaniteConsoleUI.DrawTabBackdrop(size);
 
-        float topOffset = 40f;
-        Rect contentRect = new Rect(rect.x, rect.y + topOffset, rect.width, rect.height - topOffset);
+            Rect headerRect = new Rect(rect.x, rect.y, rect.width, TopBarHeight);
+            DrawModeSwitcher(headerRect);
 
-        Rect leftRect = new Rect(contentRect.x, contentRect.y, BasePageITab.LeftPanelWidth, contentRect.height);
-        Rect rightRect = new Rect(leftRect.xMax + Margin, contentRect.y, contentRect.width - BasePageITab.LeftPanelWidth - Margin, contentRect.height);
+            float topOffset = TopBarHeight + NaniteConsoleUI.ColumnGap;
+            Rect contentRect = new Rect(rect.x, rect.y + topOffset, rect.width, rect.height - topOffset);
 
-        Widgets.DrawLineVertical(leftRect.xMax + 5f, leftRect.y, leftRect.height);
+            Rect leftRect = new Rect(contentRect.x, contentRect.y, BasePageITab.LeftPanelWidth, contentRect.height);
+            Rect rightRect = new Rect(
+                leftRect.xMax + NaniteConsoleUI.ColumnGap,
+                contentRect.y,
+                contentRect.width - BasePageITab.LeftPanelWidth - NaniteConsoleUI.ColumnGap,
+                contentRect.height);
 
-        // 绘制当前页面内容
-        _pages[_currentPageIndex].DrawPartList(leftRect);
-        _pages[_currentPageIndex].DrawDetailPanel(rightRect);
+            BasePageITab activePage = _pages[_currentPageIndex];
+            activePage.DrawPartList(leftRect);
+            activePage.DrawDetailPanel(rightRect);
+        }
+        finally
+        {
+            GUI.color = oldColor;
+            Text.Anchor = oldAnchor;
+            Text.Font = oldFont;
+            Text.WordWrap = oldWrap;
+        }
     }
-
-    public override bool IsVisible => base.IsVisible && SelPawn.IsGrayRace() && !SelPawn.Dead && SelPawn.IsPlayerControlled;
 
     private void DrawModeSwitcher(Rect rect)
     {
-        Widgets.BeginGroup(rect);
+        NaniteConsoleUI.DrawSciFiPanel(rect, NaniteConsoleUI.TechBlue);
+
+        float x = rect.x + 8f;
+        float y = rect.y + 6f;
+        const float btnWidth = 112f;
+        const float btnHeight = 28f;
+        const float gap = 8f;
 
         for (int i = 0; i < _pages.Count; i++)
         {
-            Rect btnRect = new Rect(i * (120f + 10f), 0, 120f, 28f);
+            Rect btnRect = new Rect(x + i * (btnWidth + gap), y, btnWidth, btnHeight);
             BasePageITab page = _pages[i];
+            bool active = i == _currentPageIndex;
 
-            if (i == _currentPageIndex)
-            {
-                GUI.color = Color.white;
-            }
-            else
-            {
-                GUI.color = Color.gray;
-            }
-
-            if (Widgets.ButtonText(btnRect, page.PageLabel))
+            if (NaniteConsoleUI.DrawSciFiButton(
+                    btnRect,
+                    page.GetPageTitle(),
+                    active ? NaniteConsoleUI.NaniteCyan : NaniteConsoleUI.IronBorder,
+                    enabled: true,
+                    primary: active,
+                    playClickSound: false))
             {
                 SwitchToPage(i);
             }
         }
 
-        GUI.color = Color.white;
-        Widgets.EndGroup();
+        float telemetryLeft = x + _pages.Count * (btnWidth + gap) + 8f;
+        float telemetryWidth = Mathf.Max(0f, rect.xMax - NaniteConsoleUI.CloseButtonReserveRight - telemetryLeft);
+        if (telemetryWidth > 60f)
+        {
+            _pages[_currentPageIndex].DrawTopTelemetry(new Rect(telemetryLeft, y + 3f, telemetryWidth, 22f));
+        }
     }
 
     private void SwitchToPage(int index)
@@ -93,7 +117,6 @@ public class ITab_GrayRaceUpgrade : ITab
         if (_currentPageIndex == index) return;
 
         _currentPageIndex = index;
-
         labelKey = _pages[_currentPageIndex].PageLabel;
         SoundDefOf.Click.PlayOneShotOnCamera();
     }

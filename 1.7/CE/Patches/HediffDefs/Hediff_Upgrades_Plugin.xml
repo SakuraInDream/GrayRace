@@ -11,4 +11,30 @@
     </value>
   </Operation>
 
+  <!-- 硬化皮肤 -->
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/HediffDef[defName="GR_Hediff_HardenedSkin"]/stages/li/statOffsets</xpath>
+    <value>
+      <statOffsets>
+        <ArmorRating_Sharp>4</ArmorRating_Sharp>
+        <ArmorRating_Blunt>64</ArmorRating_Blunt>
+      </statOffsets>
+    </value>
+  </Operation>
+
+  <!-- 合金皮肤 -->
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/HediffDef[defName="GR_Hediff_AlloySkin"]/stages/li/statOffsets</xpath>
+    <value>
+      <statOffsets>
+        <ArmorRating_Sharp>16</ArmorRating_Sharp>
+        <ArmorRating_Blunt>512</ArmorRating_Blunt>
+        <ArmorRating_Heat>1</ArmorRating_Heat>
+      </statOffsets>
+      <statFactors>
+        <MoveSpeed>0.95</MoveSpeed>
+      </statFactors>
+    </value>
+  </Operation>
+
 </Patch>

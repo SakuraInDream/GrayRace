@@ -19,7 +19,7 @@
     </statBases>
     <race>
       <baseBodySize>2</baseBodySize>
-      <baseHealthScale>3</baseHealthScale>
+      <baseHealthScale>8</baseHealthScale>
       <mechWeightClass>Medium</mechWeightClass>
     </race>
     <butcherProducts>

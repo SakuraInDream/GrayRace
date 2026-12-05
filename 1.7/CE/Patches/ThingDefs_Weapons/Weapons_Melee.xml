@@ -329,7 +329,6 @@
     <xpath>Defs/ThingDef[defName="GR_FFR"]/equippedStatOffsets</xpath>
     <value>
       <MeleeCritChance>15</MeleeCritChance>
-      <MeleeParryChance>0</MeleeParryChance>
     </value>
   </Operation>
 

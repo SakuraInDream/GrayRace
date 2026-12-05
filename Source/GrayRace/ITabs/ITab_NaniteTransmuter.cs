@@ -9,18 +9,14 @@ using Verse.Sound;
 namespace SD.GrayRace.ITabs
 {
     /// <summary>
-    /// 纳米变形器 UI：
-    /// 左侧选产物，中间预览 + 数量计划，右侧任务队列，顶部装填灰潮源质。
+    /// 纳米变形器 UI（沿用船坞 GrayMechDrydock 重工业设计语言）：
+    /// 顶部为灰潮源质存储与装填控制台，左侧为可合成产物目录，
+    /// 中间为工程网格纳米聚合舱与双栏遥测规划区，右侧为合成队列。
     /// 原版 ITab_Bills 仍然保留，手动 Bill 不受影响。
     /// </summary>
     public class ITab_NaniteTransmuter : ITab
     {
-        private static readonly Vector2 TabSize = new Vector2(1000f, 660f);
-        private const float Margin = 8f;
-        private const float TopBarHeight = 70f;
-        private const float ColumnGap = 10f;
-        private const float SideColumnWidth = 290f;
-        private const float PreviewHeight = 300f;
+        private const int AmbientSwarmCount = 48;
 
         private static List<ThingDef> allProducts;
 
@@ -40,7 +36,7 @@ namespace SD.GrayRace.ITabs
 
         public ITab_NaniteTransmuter()
         {
-            size = TabSize;
+            size = NaniteIndustrialUI.TabSize;
             labelKey = "GR_NaniteTransmuterTab";
         }
 
@@ -56,6 +52,8 @@ namespace SD.GrayRace.ITabs
                 return;
             }
 
+            NaniteConsoleUI.EnsureAssemblyTables();
+
             if (building != lastBuilding)
             {
                 lastBuilding = building;
@@ -69,41 +67,136 @@ namespace SD.GrayRace.ITabs
                 animatedPreviewStart = 0f;
             }
 
-            Rect rect = new Rect(0f, 0f, size.x, size.y).ContractedBy(Margin);
-            DrawStorageBar(new Rect(rect.x, rect.y, rect.width, TopBarHeight), building);
+            Color oldColor = GUI.color;
+            TextAnchor oldAnchor = Text.Anchor;
+            GameFont oldFont = Text.Font;
+            bool oldWrap = Text.WordWrap;
 
-            Rect content = new Rect(
-                rect.x,
-                rect.y + TopBarHeight + ColumnGap,
-                rect.width,
-                rect.height - TopBarHeight - ColumnGap);
+            try
+            {
+                Rect rect = NaniteIndustrialUI.DrawTabShell(size);
+                DrawStorageBar(new Rect(rect.x, rect.y, rect.width, NaniteIndustrialUI.TopBarHeight), building);
 
-            Rect leftRect = new Rect(content.x, content.y, SideColumnWidth, content.height);
-            Rect rightRect = new Rect(content.xMax - SideColumnWidth, content.y, SideColumnWidth, content.height);
-            Rect middleRect = new Rect(
-                leftRect.xMax + ColumnGap,
-                content.y,
-                rightRect.x - leftRect.xMax - ColumnGap * 2f,
-                content.height);
+                Rect content = new Rect(
+                    rect.x,
+                    rect.y + NaniteIndustrialUI.TopBarHeight + NaniteIndustrialUI.ColumnGap,
+                    rect.width,
+                    rect.height - NaniteIndustrialUI.TopBarHeight - NaniteIndustrialUI.ColumnGap);
 
-            DrawProductColumn(leftRect, building);
-            DrawPlanningColumn(middleRect, building);
-            DrawQueueColumn(rightRect, building);
+                Rect leftRect = new Rect(content.x, content.y, NaniteIndustrialUI.SideColumnWidth, content.height);
+                Rect rightRect = new Rect(content.xMax - NaniteIndustrialUI.SideColumnWidth, content.y, NaniteIndustrialUI.SideColumnWidth, content.height);
+                Rect middleRect = new Rect(
+                    leftRect.xMax + NaniteIndustrialUI.ColumnGap,
+                    content.y,
+                    rightRect.x - leftRect.xMax - NaniteIndustrialUI.ColumnGap * 2f,
+                    content.height);
+
+                DrawProductColumn(leftRect, building);
+                DrawPlanningColumn(middleRect, building);
+                DrawQueueColumn(rightRect, building);
+            }
+            finally
+            {
+                GUI.color = oldColor;
+                Text.Anchor = oldAnchor;
+                Text.Font = oldFont;
+                Text.WordWrap = oldWrap;
+            }
         }
 
         private void DrawStorageBar(Rect rect, Building_NaniteTransmuter building)
         {
-            Widgets.DrawMenuSection(rect);
+            Rect inner = NaniteIndustrialUI.DrawIndustrialPanel(rect, GrayMechDrydockTabStyle.HullOutline);
+            float leftBlockWidth = Mathf.Min(520f, inner.width * 0.55f);
 
-            Widgets.Label(new Rect(rect.x + 8f, rect.y + 8f, 110f, 24f),
-                "GR_NaniteTransmuter_StorageTitle".Translate().ToString());
-            Widgets.Label(new Rect(rect.x + 118f, rect.y + 8f, 70f, 24f),
+            // 左上：源质图标 + 标题 + 状态胶囊 + 地图可用
+            float titleX = inner.x;
+            ThingDef naniteDef = GrayRaceDefOf.GR_Nanites;
+            if (naniteDef?.uiIcon != null)
+            {
+                Widgets.ThingIcon(new Rect(titleX, inner.y, 22f, 22f), naniteDef);
+                titleX += 26f;
+            }
+
+            string storageTitle = "GR_NaniteTransmuter_StorageTitle".Translate().ToString();
+            Text.Font = GameFont.Small;
+            Text.Anchor = TextAnchor.MiddleLeft;
+            GUI.color = GrayMechDrydockTabStyle.AuxiliaryColor;
+            float titleWidth = Mathf.Clamp(Text.CalcSize(storageTitle).x + 16f, 96f, 188f);
+            Widgets.Label(new Rect(titleX, inner.y - 1f, titleWidth, 24f), "<b>" + storageTitle + "</b>");
+
+            NaniteIndustrialUI.GetMachineStatus(
+                building,
+                building.IsAutoWorking,
+                "GR_NaniteTransmuter",
+                out string statusText,
+                out Color statusColor);
+            Rect statusRect = new Rect(titleX + titleWidth, inner.y + 1f, 94f, 20f);
+            GrayMechDrydockPanelWidgets.DrawPill(statusRect, statusText, statusColor);
+
+            Text.Font = GameFont.Tiny;
+            Text.Anchor = TextAnchor.MiddleRight;
+            GUI.color = NaniteIndustrialUI.SubTextColor;
+            Widgets.Label(
+                new Rect(statusRect.xMax + 8f, inner.y + 1f, Mathf.Max(60f, inner.x + leftBlockWidth - (statusRect.xMax + 8f)), 20f),
+                "GR_NaniteTransmuter_AvailableOnMap".Translate(building.NanitesOnMap).ToString());
+
+            // 左下：船坞风分段储量槽
+            Rect gaugeRect = new Rect(inner.x, inner.y + 30f, leftBlockWidth, 26f);
+            float fillRatio = Mathf.Clamp01(building.StoredNanites / Building_NaniteTransmuter.MaxStoredNanites);
+            NaniteIndustrialUI.DrawIndustrialGauge(
+                gaugeRect,
+                fillRatio,
+                GrayMechDrydockTabStyle.EngineColor,
+                GrayMechDrydockTabStyle.HullOutline,
+                building.IsAutoWorking,
+                "GR_NaniteTransmuter_StoredOfMax".Translate(
+                    building.StoredNanites.ToStringDecimalIfSmall(),
+                    Building_NaniteTransmuter.MaxStoredNanites.ToString("0")).ToString()
+                + "  (" + fillRatio.ToStringPercent("0.0") + ")");
+
+            // 分隔线
+            float dividerX = inner.x + leftBlockWidth + 12f;
+            Widgets.DrawBoxSolid(
+                new Rect(dividerX, inner.y + 2f, 1f, inner.height - 4f),
+                GrayMechDrydockTabStyle.HeaderLineColor);
+
+            // 右上：God mode 调试按钮或功耗胶囊
+            if (DebugSettings.godMode)
+            {
+                DrawDebugButtons(inner, building);
+            }
+            else
+            {
+                NaniteIndustrialUI.DrawPowerPill(inner, building, building.IsAutoWorking);
+            }
+
+            // 右下：装填控制台（采用船坞原生 ButtonText 与暗槽输入框）
+            float controlX = dividerX + 12f;
+            float controlY = inner.y + 30f;
+
+            Text.Font = GameFont.Small;
+            Text.Anchor = TextAnchor.MiddleLeft;
+            GUI.color = NaniteIndustrialUI.RowLabelText;
+            Widgets.Label(new Rect(controlX, controlY, 68f, 26f),
                 "GR_NaniteTransmuter_LoadAmount".Translate().ToString());
 
-            loadAmountBuffer = Widgets.TextField(new Rect(rect.x + 190f, rect.y + 6f, 110f, 26f), loadAmountBuffer);
+            float fieldX = controlX + 70f;
+            float fieldWidth = Mathf.Max(78f, inner.xMax - fieldX - 130f);
+            Rect fieldRect = new Rect(fieldX, controlY, fieldWidth, 26f);
+            loadAmountBuffer = NaniteIndustrialUI.DrawIndustrialTextField(
+                fieldRect,
+                loadAmountBuffer,
+                new Color(GrayMechDrydockTabStyle.SelectedColor.r, GrayMechDrydockTabStyle.SelectedColor.g, GrayMechDrydockTabStyle.SelectedColor.b, 0.42f));
 
-            if (Widgets.ButtonText(new Rect(rect.x + 306f, rect.y + 6f, 70f, 26f),
-                    "GR_NaniteTransmuter_Load".Translate().ToString()))
+            Rect loadBtnRect = new Rect(fieldRect.xMax + 6f, controlY, 66f, 26f);
+            if (NaniteIndustrialUI.DrawFlatButton(
+                    loadBtnRect,
+                    "GR_NaniteTransmuter_Load".Translate().ToString(),
+                    GrayMechDrydockTabStyle.AuxiliaryColor,
+                    enabled: true,
+                    primary: true,
+                    playClickSound: false))
             {
                 if (!int.TryParse(loadAmountBuffer, out int amount))
                 {
@@ -120,33 +213,48 @@ namespace SD.GrayRace.ITabs
                 }
             }
 
-            Widgets.Label(new Rect(rect.x + 392f, rect.y + 8f, 260f, 24f),
-                "GR_NaniteTransmuter_AvailableOnMap".Translate(building.NanitesOnMap).ToString());
-
-            Widgets.Label(new Rect(rect.x + 8f, rect.y + 38f, 520f, 24f),
-                "GR_NaniteTransmuter_StoredOfMax".Translate(
-                    building.StoredNanites.ToStringDecimalIfSmall(),
-                    Building_NaniteTransmuter.MaxStoredNanites.ToString("0")).ToString());
-
-            if (DebugSettings.godMode)
+            Rect maxBtnRect = new Rect(loadBtnRect.xMax + 6f, controlY, 52f, 26f);
+            TooltipHandler.TipRegion(maxBtnRect, "GR_NaniteTransmuter_LoadMaxTip".Translate().ToString());
+            if (NaniteIndustrialUI.DrawFlatButton(
+                    maxBtnRect,
+                    "GR_NaniteTransmuter_LoadMax".Translate().ToString(),
+                    GrayMechDrydockTabStyle.HullOutline,
+                    enabled: true,
+                    primary: false,
+                    playClickSound: false))
             {
-                DrawDebugButtons(rect, building);
+                int remainingSpace = Mathf.FloorToInt(
+                    Mathf.Max(0f, Building_NaniteTransmuter.MaxStoredNanites - building.StoredNanites));
+                int maxLoad = Mathf.Min(building.NanitesOnMap, remainingSpace);
+                if (maxLoad > 0)
+                {
+                    loadAmountBuffer = maxLoad.ToString();
+                }
+
+                if (building.TryLoadNanites(Mathf.Max(1, maxLoad), out string reason))
+                {
+                    SoundDefOf.Click.PlayOneShotOnCamera();
+                }
+                else
+                {
+                    Messages.Message(reason.Translate().ToString(), MessageTypeDefOf.RejectInput, false);
+                }
             }
+
+            GUI.color = Color.white;
+            Text.Anchor = TextAnchor.UpperLeft;
         }
 
-        /// <summary>
-        /// 仅在开发者 God mode 下显示的调试按钮，放在顶部第一行的空白区域。
-        /// </summary>
-        private static void DrawDebugButtons(Rect rect, Building_NaniteTransmuter building)
+        private static void DrawDebugButtons(Rect innerRect, Building_NaniteTransmuter building)
         {
-            const float buttonHeight = 26f;
+            const float buttonHeight = 24f;
             const float gap = 4f;
-            const float fillWidth = 54f;
-            const float clearWidth = 54f;
-            const float completeWidth = 80f;
+            const float fillWidth = 48f;
+            const float clearWidth = 48f;
+            const float completeWidth = 74f;
             const float totalWidth = fillWidth + clearWidth + completeWidth * 2f + gap * 3f;
-            float x = rect.xMax - 4f - totalWidth;
-            float y = rect.y + 6f;
+            float x = innerRect.xMax - NaniteIndustrialUI.CloseButtonReserveRight - totalWidth;
+            float y = innerRect.y;
 
             Rect fillRect = new Rect(x, y, fillWidth, buttonHeight);
             x = fillRect.xMax + gap;
@@ -157,74 +265,63 @@ namespace SD.GrayRace.ITabs
             Rect completeAllRect = new Rect(x, y, completeWidth, buttonHeight);
 
             bool hasTasks = building.Tasks.Count > 0;
-            string completeCurrentTip = hasTasks
+            TooltipHandler.TipRegion(fillRect, "GR_NaniteTransmuter_DebugFillTip".Translate().ToString());
+            TooltipHandler.TipRegion(clearRect, "GR_NaniteTransmuter_DebugClearTip".Translate().ToString());
+            TooltipHandler.TipRegion(completeCurrentRect, hasTasks
                 ? "GR_NaniteTransmuter_DebugCompleteCurrentTip".Translate().ToString()
-                : "GR_NaniteTransmuter_NoTask".Translate().ToString();
-            string completeAllTip = hasTasks
+                : "GR_NaniteTransmuter_NoTask".Translate().ToString());
+            TooltipHandler.TipRegion(completeAllRect, hasTasks
                 ? "GR_NaniteTransmuter_DebugCompleteAllTip".Translate().ToString()
-                : "GR_NaniteTransmuter_NoTask".Translate().ToString();
+                : "GR_NaniteTransmuter_NoTask".Translate().ToString());
 
-            TooltipHandler.TipRegion(fillRect,
-                "GR_NaniteTransmuter_DebugFillTip".Translate().ToString());
-            TooltipHandler.TipRegion(clearRect,
-                "GR_NaniteTransmuter_DebugClearTip".Translate().ToString());
-            TooltipHandler.TipRegion(completeCurrentRect, completeCurrentTip);
-            TooltipHandler.TipRegion(completeAllRect, completeAllTip);
-
-            if (Widgets.ButtonText(fillRect, "GR_NaniteTransmuter_DebugFillButton".Translate().ToString()))
+            if (NaniteIndustrialUI.DrawFlatButton(fillRect, "GR_NaniteTransmuter_DebugFillButton".Translate().ToString(), GrayMechDrydockTabStyle.ReadyColor))
             {
                 building.DebugFillNanites();
-                SoundDefOf.Click.PlayOneShotOnCamera();
             }
 
-            if (Widgets.ButtonText(clearRect, "GR_NaniteTransmuter_DebugClearButton".Translate().ToString()))
+            if (NaniteIndustrialUI.DrawFlatButton(clearRect, "GR_NaniteTransmuter_DebugClearButton".Translate().ToString(), GrayMechDrydockTabStyle.LockedColor))
             {
                 building.DebugClearNanites();
-                SoundDefOf.Click.PlayOneShotOnCamera();
             }
 
-            Color oldColor = GUI.color;
-            if (!hasTasks)
-            {
-                GUI.color = Color.gray;
-            }
-
-            if (Widgets.ButtonText(completeCurrentRect,
-                    "GR_NaniteTransmuter_DebugCompleteCurrentButton".Translate().ToString())
-                && hasTasks)
+            if (NaniteIndustrialUI.DrawFlatButton(
+                    completeCurrentRect,
+                    "GR_NaniteTransmuter_DebugCompleteCurrentButton".Translate().ToString(),
+                    GrayMechDrydockTabStyle.EngineColor,
+                    enabled: hasTasks))
             {
                 building.DebugCompleteCurrentTask();
-                SoundDefOf.Click.PlayOneShotOnCamera();
             }
 
-            if (Widgets.ButtonText(completeAllRect,
-                    "GR_NaniteTransmuter_DebugCompleteAllButton".Translate().ToString())
-                && hasTasks)
+            if (NaniteIndustrialUI.DrawFlatButton(
+                    completeAllRect,
+                    "GR_NaniteTransmuter_DebugCompleteAllButton".Translate().ToString(),
+                    GrayMechDrydockTabStyle.EngineColor,
+                    enabled: hasTasks))
             {
                 building.DebugCompleteAllTasks();
-                SoundDefOf.Click.PlayOneShotOnCamera();
             }
-
-            GUI.color = oldColor;
         }
 
         private void DrawProductColumn(Rect rect, Building_NaniteTransmuter building)
         {
-            Widgets.DrawMenuSection(rect);
+            Rect inner = NaniteIndustrialUI.DrawIndustrialPanel(rect, GrayMechDrydockTabStyle.HullOutline);
 
-            Widgets.Label(new Rect(rect.x + 6f, rect.y + 6f, rect.width - 140f, 24f),
-                "GR_NaniteTransmuter_ProductList".Translate().ToString());
+            float y = NaniteIndustrialUI.DrawSectionHeader(
+                new Rect(inner.x, inner.y, inner.width, 24f),
+                "GR_NaniteTransmuter_ProductList".Translate().ToString(),
+                GrayMechDrydockTabStyle.AuxiliaryColor,
+                rightSubtitle: "GR_NaniteTransmuter_CostPer100".Translate().ToString());
+            y += 6f;
 
-            Text.Anchor = TextAnchor.MiddleRight;
-            Widgets.Label(new Rect(rect.x + rect.width - 132f, rect.y + 6f, 126f, 24f),
-                "GR_NaniteTransmuter_CostPer100".Translate().ToString());
-            Text.Anchor = TextAnchor.UpperLeft;
+            Rect searchRect = new Rect(inner.x, y, inner.width, 26f);
+            NaniteIndustrialUI.DrawSearchBox(
+                searchRect,
+                ref searchQuery,
+                "GR_NaniteTransmuter_SearchPlaceholder".Translate().ToString());
+            y = searchRect.yMax + 8f;
 
-            searchQuery = Widgets.TextField(
-                new Rect(rect.x + 6f, rect.y + 32f, rect.width - 12f, 26f),
-                searchQuery ?? string.Empty);
-
-            Rect scrollOuter = new Rect(rect.x + 4f, rect.y + 64f, rect.width - 8f, rect.height - 68f);
+            Rect scrollOuter = new Rect(inner.x, y, inner.width, inner.yMax - y);
             Rect viewRect = new Rect(0f, 0f, scrollOuter.width - 16f, productScrollHeight);
             Widgets.BeginScrollView(scrollOuter, ref productScroll, viewRect);
 
@@ -253,7 +350,7 @@ namespace SD.GrayRace.ITabs
 
             if (Event.current.type == EventType.Layout)
             {
-                productScrollHeight = curY + 10f;
+                productScrollHeight = curY + 6f;
             }
 
             Widgets.EndScrollView();
@@ -261,32 +358,43 @@ namespace SD.GrayRace.ITabs
 
         private void DrawProductRow(ref float y, float width, Building_NaniteTransmuter building, ThingDef thingDef)
         {
-            Rect row = new Rect(0f, y, width, 28f);
-            if (thingDef == selectedProduct)
-            {
-                Widgets.DrawHighlightSelected(row);
-            }
-            else
-            {
-                Widgets.DrawHighlightIfMouseover(row);
-            }
+            const float rowHeight = 38f;
+            Rect row = new Rect(0f, y, width, rowHeight);
+            bool selected = thingDef == selectedProduct;
+            bool hovered = Mouse.IsOver(row);
 
-            if (thingDef.DrawMatSingle?.mainTexture != null)
-            {
-                Widgets.ThingIcon(new Rect(4f, y + 2f, 24f, 24f), thingDef);
-            }
+            Color accent = GrayMechDrydockTabStyle.AuxiliaryColor;
+            Color fill = selected
+                ? new Color(GrayMechDrydockTabStyle.SelectedColor.r, GrayMechDrydockTabStyle.SelectedColor.g, GrayMechDrydockTabStyle.SelectedColor.b, 0.11f)
+                : new Color(accent.r, accent.g, accent.b, hovered ? 0.08f : 0.04f);
+            Color outline = selected
+                ? GrayMechDrydockTabStyle.SelectedColor
+                : (hovered ? Color.white : new Color(accent.r, accent.g, accent.b, 0.55f));
 
+            Widgets.DrawBoxSolidWithOutline(row, fill, outline, selected || hovered ? 2 : 1);
+
+            Rect iconTile = new Rect(row.x + 4f, row.y + 4f, 30f, 30f);
+            NaniteIndustrialUI.DrawThingIconTile(iconTile, thingDef, selected ? GrayMechDrydockTabStyle.SelectedColor : accent);
+
+            Text.Font = GameFont.Small;
             Text.Anchor = TextAnchor.MiddleLeft;
             Text.WordWrap = false;
-            Widgets.Label(new Rect(32f, y, width - 108f, 28f), thingDef.LabelCap.Truncate(width - 108f));
+            GUI.color = selected ? GrayMechDrydockTabStyle.SelectedColor : NaniteIndustrialUI.RowLabelText;
+            Widgets.Label(
+                new Rect(iconTile.xMax + 8f, row.y, width - 118f, rowHeight),
+                thingDef.LabelCap.Truncate(width - 118f));
             Text.WordWrap = true;
 
             float costPer100 = building.GetCostPerItem(thingDef) * 100f;
-
+            Text.Font = GameFont.Tiny;
             Text.Anchor = TextAnchor.MiddleRight;
+            GUI.color = selected ? GrayMechDrydockTabStyle.SelectedColor : GrayMechDrydockTabStyle.AuxiliaryColor;
             Widgets.Label(
-                new Rect(width - 74f, y, 70f, 28f),
+                new Rect(width - 78f, row.y, 70f, rowHeight),
                 costPer100.ToStringDecimalIfSmall());
+
+            GUI.color = Color.white;
+            Text.Font = GameFont.Small;
             Text.Anchor = TextAnchor.UpperLeft;
 
             string tip = thingDef.description;
@@ -296,7 +404,7 @@ namespace SD.GrayRace.ITabs
             tip = string.IsNullOrEmpty(tip) ? costTip : tip + "\n\n" + costTip;
             TooltipHandler.TipRegion(row, tip);
 
-            if (GUI.Button(row, string.Empty, Widgets.EmptyStyle))
+            if (Widgets.ButtonInvisible(row))
             {
                 selectedProduct = thingDef;
                 selectedCount = Building_NaniteTransmuter.MinTaskCount;
@@ -304,118 +412,180 @@ namespace SD.GrayRace.ITabs
                 SoundDefOf.Click.PlayOneShotOnCamera();
             }
 
-            y += 28f;
+            y += rowHeight + 4f;
         }
 
         private void DrawPlanningColumn(Rect rect, Building_NaniteTransmuter building)
         {
-            Rect previewRect = new Rect(rect.x, rect.y, rect.width, PreviewHeight);
-            ThingDef previewDef = selectedProduct ?? building.ActiveTask?.product;
-            DrawPreview(previewRect, previewDef);
+            // 上方：船坞工程舱风格纳米聚合预览区
+            Rect previewOuter = new Rect(rect.x, rect.y, rect.width, NaniteIndustrialUI.PreviewHeight);
+            Widgets.DrawMenuSection(previewOuter);
+            Widgets.DrawBoxSolid(previewOuter.ContractedBy(1f), GrayMechDrydockTabStyle.BgPanelAlt);
+            Rect previewBay = previewOuter.ContractedBy(8f);
 
+            ThingDef previewDef = selectedProduct ?? building.ActiveTask?.product;
+            DrawPreview(previewBay, previewDef, building);
+
+            // 下方：规划控制台
             Rect planRect = new Rect(
                 rect.x,
-                previewRect.yMax + ColumnGap,
+                previewOuter.yMax + NaniteIndustrialUI.ColumnGap,
                 rect.width,
-                rect.yMax - previewRect.yMax - ColumnGap);
-            Widgets.DrawMenuSection(planRect);
+                rect.yMax - previewOuter.yMax - NaniteIndustrialUI.ColumnGap);
+            Rect inner = NaniteIndustrialUI.DrawIndustrialPanel(planRect, GrayMechDrydockTabStyle.HullOutline);
 
             if (selectedProduct == null)
             {
+                Rect emptyCard = inner.ContractedBy(8f);
+                Widgets.DrawBoxSolidWithOutline(
+                    emptyCard,
+                    GrayMechDrydockTabStyle.CardFill,
+                    new Color(GrayMechDrydockTabStyle.HullOutline.r, GrayMechDrydockTabStyle.HullOutline.g, GrayMechDrydockTabStyle.HullOutline.b, 0.35f));
+                Text.Font = GameFont.Small;
                 Text.Anchor = TextAnchor.MiddleCenter;
-                Widgets.Label(planRect, "GR_NaniteTransmuter_PreviewHint".Translate().ToString());
+                GUI.color = NaniteIndustrialUI.RowLabelText;
+                Widgets.Label(emptyCard, "GR_NaniteTransmuter_PreviewHint".Translate().ToString());
+                GUI.color = Color.white;
                 Text.Anchor = TextAnchor.UpperLeft;
                 return;
             }
 
-            float x = planRect.x + 10f;
-            float y = planRect.y + 8f;
-            float width = planRect.width - 20f;
+            // 头部目标产物卡条
+            Rect iconTile = new Rect(inner.x, inner.y, 34f, 34f);
+            NaniteIndustrialUI.DrawThingIconTile(iconTile, selectedProduct, GrayMechDrydockTabStyle.SelectedColor);
 
-            Widgets.Label(new Rect(x, y, width, 24f),
-                "GR_NaniteTransmuter_SelectedProduct".Translate(selectedProduct.LabelCap).ToString());
-            y += 28f;
+            Text.Font = GameFont.Small;
+            Text.Anchor = TextAnchor.MiddleLeft;
+            GUI.color = GrayMechDrydockTabStyle.HullAccentColor;
+            Widgets.Label(
+                new Rect(iconTile.xMax + 8f, inner.y + 4f, inner.width - 42f, 26f),
+                "<b>" + "GR_NaniteTransmuter_SelectedProduct".Translate(selectedProduct.LabelCap) + "</b>");
 
-            Widgets.Label(new Rect(x, y, width, 22f),
+            float y = iconTile.yMax + 6f;
+            Widgets.DrawBoxSolid(new Rect(inner.x, y, inner.width, 1f), GrayMechDrydockTabStyle.HeaderLineColor);
+            y += 6f;
+
+            // 数量设置行
+            Text.Font = GameFont.Tiny;
+            Text.Anchor = TextAnchor.MiddleLeft;
+            GUI.color = NaniteIndustrialUI.SubTextColor;
+            Widgets.Label(new Rect(inner.x, y, inner.width, 18f),
                 "GR_NaniteTransmuter_Quantity".Translate().ToString());
-            y += 24f;
+            y += 20f;
 
-            if (Widgets.ButtonText(new Rect(x, y, 34f, 28f), "-"))
+            if (NaniteIndustrialUI.DrawFlatButton(new Rect(inner.x, y, 34f, 26f), "-", GrayMechDrydockTabStyle.HullOutline))
             {
-                selectedCount = AdjustCount(selectedCount, -100 * GenUI.CurrentAdjustmentMultiplier());
+                selectedCount = NaniteConsoleUI.AdjustCount(selectedCount, -100 * GenUI.CurrentAdjustmentMultiplier(), Building_NaniteTransmuter.MinTaskCount);
                 countBuffer = selectedCount.ToString();
             }
 
-            countBuffer = Widgets.TextField(new Rect(x + 38f, y, 110f, 28f), countBuffer);
+            countBuffer = NaniteIndustrialUI.DrawIndustrialTextField(
+                new Rect(inner.x + 38f, y, 102f, 26f),
+                countBuffer,
+                new Color(GrayMechDrydockTabStyle.SelectedColor.r, GrayMechDrydockTabStyle.SelectedColor.g, GrayMechDrydockTabStyle.SelectedColor.b, 0.42f));
             if (int.TryParse(countBuffer, out int parsed))
             {
                 selectedCount = Mathf.Max(Building_NaniteTransmuter.MinTaskCount, parsed);
             }
 
-            if (Widgets.ButtonText(new Rect(x + 152f, y, 34f, 28f), "+"))
+            if (NaniteIndustrialUI.DrawFlatButton(new Rect(inner.x + 144f, y, 34f, 26f), "+", GrayMechDrydockTabStyle.HullOutline))
             {
-                selectedCount = AdjustCount(selectedCount, 100 * GenUI.CurrentAdjustmentMultiplier());
+                selectedCount = NaniteConsoleUI.AdjustCount(selectedCount, 100 * GenUI.CurrentAdjustmentMultiplier(), Building_NaniteTransmuter.MinTaskCount);
                 countBuffer = selectedCount.ToString();
             }
 
-            Widgets.Label(new Rect(x + 194f, y + 4f, width - 194f, 24f),
+            Text.Font = GameFont.Tiny;
+            Text.Anchor = TextAnchor.MiddleLeft;
+            GUI.color = NaniteIndustrialUI.SubTextColor;
+            Widgets.Label(new Rect(inner.x + 186f, y, inner.width - 186f, 26f),
                 "GR_NaniteTransmuter_StepHint".Translate().ToString());
-            y += 38f;
+            y += 32f;
 
+            // 船坞分体式键值遥测行
             float cost = building.GetTaskCost(selectedProduct, selectedCount);
             long ticks = building.GetTaskWorkTicks(selectedProduct, selectedCount);
             bool enough = building.StoredNanites + 0.0001f >= cost;
 
-            Widgets.Label(new Rect(x, y, width, 24f),
-                "GR_NaniteTransmuter_EstimatedCost".Translate(cost.ToStringDecimalIfSmall()).ToString());
-            y += 24f;
-            Widgets.Label(new Rect(x, y, width, 24f),
-                "GR_NaniteTransmuter_EstimatedTime".Translate(FormatTicks(ticks)).ToString());
-            y += 24f;
-            Widgets.Label(new Rect(x, y, width, 24f),
-                "GR_NaniteTransmuter_MachineStock".Translate(building.StoredNanites.ToStringDecimalIfSmall()).ToString());
-            y += 24f;
+            y = NaniteIndustrialUI.DrawSplitInfoRow(
+                inner,
+                y,
+                "GR_NaniteTransmuter_EstimatedCost".Translate(string.Empty).ToString().TrimEnd('：', ':', ' '),
+                cost.ToStringDecimalIfSmall(),
+                enough ? GrayMechDrydockTabStyle.EngineColor : GrayMechDrydockTabStyle.LockedColor,
+                rowHeight: 24f);
+            y = NaniteIndustrialUI.DrawSplitInfoRow(
+                inner,
+                y,
+                "GR_NaniteTransmuter_EstimatedTime".Translate(string.Empty).ToString().TrimEnd('：', ':', ' '),
+                NaniteConsoleUI.FormatTicks(ticks),
+                GrayMechDrydockTabStyle.AuxiliaryColor,
+                rowHeight: 24f);
+            NaniteIndustrialUI.DrawSplitInfoRow(
+                inner,
+                y,
+                "GR_NaniteTransmuter_MachineStock".Translate(string.Empty).ToString().TrimEnd('：', ':', ' '),
+                building.StoredNanites.ToStringDecimalIfSmall(),
+                GrayMechDrydockTabStyle.SelectedColor,
+                rowHeight: 24f);
 
+            // 底部按钮行
+            float btnY = inner.yMax - 30f;
             if (!enough)
             {
-                Color old = GUI.color;
-                GUI.color = new Color(1f, 0.45f, 0.45f);
-                Widgets.Label(new Rect(x, y, width, 24f),
-                    "GR_NaniteTransmuter_NotEnoughNanites".Translate().ToString());
-                GUI.color = old;
-            }
-            y += 28f;
+                Rect warnRect = new Rect(inner.x, btnY + 3f, 154f, 24f);
+                GrayMechDrydockPanelWidgets.DrawPill(
+                    warnRect,
+                    "GR_NaniteTransmuter_NotEnoughNanites".Translate().ToString(),
+                    GrayMechDrydockTabStyle.LockedColor);
 
-            Color oldColor = GUI.color;
-            if (!enough)
+                Rect enqueueRect = new Rect(warnRect.xMax + 8f, btnY, inner.width - 162f, 30f);
+                NaniteIndustrialUI.DrawFlatButton(
+                    enqueueRect,
+                    "GR_NaniteTransmuter_AddToQueue".Translate().ToString(),
+                    GrayMechDrydockTabStyle.ReadyColor,
+                    enabled: false,
+                    primary: false);
+            }
+            else
             {
-                GUI.color = Color.gray;
+                Rect enqueueRect = new Rect(inner.x, btnY, inner.width, 30f);
+                if (NaniteIndustrialUI.DrawFlatButton(
+                        enqueueRect,
+                        "GR_NaniteTransmuter_AddToQueue".Translate().ToString(),
+                        GrayMechDrydockTabStyle.ReadyColor,
+                        enabled: true,
+                        primary: true,
+                        playClickSound: false))
+                {
+                    if (building.TryEnqueueTask(selectedProduct, selectedCount, out string reason))
+                    {
+                        SoundDefOf.Click.PlayOneShotOnCamera();
+                    }
+                    else
+                    {
+                        Messages.Message(reason.Translate().ToString(), MessageTypeDefOf.RejectInput, false);
+                    }
+                }
             }
 
-            if (Widgets.ButtonText(new Rect(x, y, width, 32f),
-                    "GR_NaniteTransmuter_AddToQueue".Translate().ToString()))
-            {
-                if (building.TryEnqueueTask(selectedProduct, selectedCount, out string reason))
-                {
-                    SoundDefOf.Click.PlayOneShotOnCamera();
-                }
-                else
-                {
-                    Messages.Message(reason.Translate().ToString(), MessageTypeDefOf.RejectInput, false);
-                }
-            }
-
-            GUI.color = oldColor;
+            GUI.color = Color.white;
+            Text.Font = GameFont.Small;
+            Text.Anchor = TextAnchor.UpperLeft;
         }
 
         private void DrawQueueColumn(Rect rect, Building_NaniteTransmuter building)
         {
-            Widgets.DrawMenuSection(rect);
+            Rect inner = NaniteIndustrialUI.DrawIndustrialPanel(rect, GrayMechDrydockTabStyle.EngineColor);
 
-            Widgets.Label(new Rect(rect.x + 6f, rect.y + 6f, rect.width - 12f, 24f),
-                "GR_NaniteTransmuter_Queue".Translate().ToString());
+            float y = NaniteIndustrialUI.DrawSectionHeader(
+                new Rect(inner.x, inner.y, inner.width, 24f),
+                "GR_NaniteTransmuter_Queue".Translate().ToString(),
+                GrayMechDrydockTabStyle.EngineColor,
+                rightPillText: building.Tasks.Count.ToString(),
+                rightPillColor: building.Tasks.Count > 0 ? GrayMechDrydockTabStyle.EngineColor : GrayMechDrydockTabStyle.AuxiliaryColor);
+            y += 8f;
 
-            Rect scrollOuter = new Rect(rect.x + 4f, rect.y + 34f, rect.width - 8f, rect.height - 38f);
+            Rect scrollOuter = new Rect(inner.x, y, inner.width, inner.yMax - y);
             Rect viewRect = new Rect(0f, 0f, scrollOuter.width - 16f, queueScrollHeight);
             Widgets.BeginScrollView(scrollOuter, ref queueScroll, viewRect);
 
@@ -424,8 +594,18 @@ namespace SD.GrayRace.ITabs
 
             if (building.Tasks.Count == 0)
             {
-                Widgets.Label(new Rect(0f, 0f, viewRect.width, 24f),
-                    "GR_NaniteTransmuter_NoTask".Translate().ToString());
+                Rect emptyRect = new Rect(0f, 4f, viewRect.width, 72f);
+                Widgets.DrawBoxSolidWithOutline(
+                    emptyRect,
+                    GrayMechDrydockTabStyle.CardFill,
+                    new Color(GrayMechDrydockTabStyle.EngineColor.r, GrayMechDrydockTabStyle.EngineColor.g, GrayMechDrydockTabStyle.EngineColor.b, 0.30f));
+                Text.Font = GameFont.Small;
+                Text.Anchor = TextAnchor.MiddleCenter;
+                GUI.color = NaniteIndustrialUI.RowLabelText;
+                Widgets.Label(emptyRect, "GR_NaniteTransmuter_NoTask".Translate().ToString());
+                GUI.color = Color.white;
+                Text.Anchor = TextAnchor.UpperLeft;
+                curY = 80f;
             }
             else
             {
@@ -434,7 +614,7 @@ namespace SD.GrayRace.ITabs
                     NaniteTransmuterTask task = building.Tasks[i];
                     if (i == 0)
                     {
-                        DrawActiveTaskRow(ref curY, viewRect.width, task, ref taskToCancel);
+                        DrawActiveTaskRow(ref curY, viewRect.width, building, task, ref taskToCancel);
                     }
                     else
                     {
@@ -445,7 +625,7 @@ namespace SD.GrayRace.ITabs
 
             if (Event.current.type == EventType.Layout)
             {
-                queueScrollHeight = curY + 10f;
+                queueScrollHeight = curY + 8f;
             }
 
             Widgets.EndScrollView();
@@ -460,47 +640,72 @@ namespace SD.GrayRace.ITabs
         private void DrawActiveTaskRow(
             ref float y,
             float width,
+            Building_NaniteTransmuter building,
             NaniteTransmuterTask task,
             ref NaniteTransmuterTask taskToCancel)
         {
-            Rect row = new Rect(0f, y, width, 84f);
-            Widgets.DrawHighlightSelected(row);
+            const float cardHeight = 104f;
+            Rect row = new Rect(0f, y, width, cardHeight);
+            Color badgeColor = GrayMechDrydockTabStyle.EngineColor;
 
-            if (task.product != null && task.product.DrawMatSingle?.mainTexture != null)
+            Widgets.DrawBoxSolidWithOutline(row, GrayMechDrydockTabStyle.CardFill, badgeColor, 2);
+            Widgets.DrawBoxSolid(
+                new Rect(row.x + 1f, row.y + 1f, row.width - 2f, 4f),
+                new Color(badgeColor.r, badgeColor.g, badgeColor.b, 0.90f));
+
+            Rect iconTile = new Rect(row.x + 8f, row.y + 12f, 38f, 38f);
+            NaniteIndustrialUI.DrawThingIconTile(iconTile, task.product, badgeColor);
+
+            float contentX = iconTile.xMax + 8f;
+            Rect badgeRect = new Rect(contentX, row.y + 10f, 52f, 20f);
+            GrayMechDrydockPanelWidgets.DrawPill(badgeRect, "当前", badgeColor);
+
+            if (NaniteIndustrialUI.DrawFlatButton(
+                    new Rect(row.xMax - 58f, row.y + 10f, 50f, 22f),
+                    "GR_NaniteTransmuter_Cancel".Translate().ToString(),
+                    GrayMechDrydockTabStyle.LockedColor,
+                    playClickSound: false))
             {
-                Widgets.ThingIcon(new Rect(4f, y + 4f, 32f, 32f), task.product);
+                taskToCancel = task;
             }
 
             string productLabel = task.product != null
                 ? task.product.LabelCap.ToString()
                 : "GR_NaniteTransmuter_None".Translate().ToString();
-            Widgets.Label(
-                new Rect(42f, y + 4f, width - 100f, 24f),
-                "GR_NaniteTransmuter_ActiveTask".Translate(productLabel, task.count)
-                    .ToString()
-                    .Truncate(width - 100f));
 
+            Text.Font = GameFont.Small;
+            Text.Anchor = TextAnchor.MiddleLeft;
+            GUI.color = NaniteIndustrialUI.RowLabelText;
             Widgets.Label(
-                new Rect(42f, y + 26f, width - 100f, 20f),
+                new Rect(contentX, row.y + 32f, row.xMax - 8f - contentX, 20f),
+                $"<b>{productLabel} × {task.count}</b>".Truncate(row.xMax - 8f - contentX));
+
+            Text.Font = GameFont.Tiny;
+            GUI.color = NaniteIndustrialUI.SubTextColor;
+            Widgets.Label(
+                new Rect(row.x + 8f, row.y + 54f, width - 16f, 16f),
                 "GR_NaniteTransmuter_Cost".Translate(task.cost.ToStringDecimalIfSmall()).ToString());
 
-            Rect bar = new Rect(4f, y + 50f, width - 62f, 12f);
-            Widgets.DrawBoxSolid(bar, new Color(0.14f, 0.14f, 0.14f, 1f));
-            Widgets.DrawBoxSolid(
-                new Rect(bar.x, bar.y, bar.width * task.ProgressPercent, bar.height),
-                new Color(0.3f, 0.72f, 0.3f, 1f));
+            Rect barRect = new Rect(row.x + 8f, row.y + 72f, width - 16f, 14f);
+            NaniteIndustrialUI.DrawIndustrialGauge(
+                barRect,
+                task.ProgressPercent,
+                badgeColor,
+                GrayMechDrydockTabStyle.HullAccentColor,
+                building.IsAutoWorking,
+                null);
 
+            Text.Font = GameFont.Tiny;
+            Text.Anchor = TextAnchor.MiddleLeft;
+            GUI.color = GrayMechDrydockTabStyle.HullAccentColor;
             Widgets.Label(
-                new Rect(4f, y + 62f, width - 62f, 20f),
-                task.ProgressPercent.ToStringPercent() + " (" + FormatTicks(task.RemainingTicks) + ")");
+                new Rect(row.x + 8f, row.y + 87f, width - 16f, 16f),
+                task.ProgressPercent.ToStringPercent() + "  ·  " + NaniteConsoleUI.FormatTicks(task.RemainingTicks));
 
-            if (Widgets.ButtonText(new Rect(width - 54f, y + 4f, 50f, 24f),
-                    "GR_NaniteTransmuter_Cancel".Translate().ToString()))
-            {
-                taskToCancel = task;
-            }
-
-            y += 84f;
+            GUI.color = Color.white;
+            Text.Font = GameFont.Small;
+            Text.Anchor = TextAnchor.UpperLeft;
+            y += cardHeight + 8f;
         }
 
         private void DrawQueuedTaskRow(
@@ -510,53 +715,61 @@ namespace SD.GrayRace.ITabs
             int index,
             ref NaniteTransmuterTask taskToCancel)
         {
-            Rect row = new Rect(0f, y, width, 42f);
-            Widgets.DrawHighlightIfMouseover(row);
+            const float cardHeight = 64f;
+            Rect row = new Rect(0f, y, width, cardHeight);
+            bool hovered = Mouse.IsOver(row);
+            Color badgeColor = GrayMechDrydockTabStyle.UtilitySlotColor;
 
-            if (task.product != null && task.product.DrawMatSingle?.mainTexture != null)
-            {
-                Widgets.ThingIcon(new Rect(4f, y + 5f, 28f, 28f), task.product);
-            }
+            Color fill = hovered
+                ? new Color(badgeColor.r, badgeColor.g, badgeColor.b, 0.12f)
+                : GrayMechDrydockTabStyle.CardFill;
+            Color outline = hovered ? Color.white : badgeColor;
 
-            Widgets.Label(
-                new Rect(36f, y + 3f, width - 92f, 20f),
-                (index + ". " + (task.product?.LabelCap.ToString() ?? "?") + " × " + task.count)
-                    .Truncate(width - 92f));
+            Widgets.DrawBoxSolidWithOutline(row, fill, outline, hovered ? 2 : 1);
+            Widgets.DrawBoxSolid(
+                new Rect(row.x + 1f, row.y + 1f, row.width - 2f, 4f),
+                new Color(badgeColor.r, badgeColor.g, badgeColor.b, 0.90f));
 
-            Widgets.Label(
-                new Rect(36f, y + 21f, width - 92f, 18f),
-                "GR_NaniteTransmuter_Cost".Translate(task.cost.ToStringDecimalIfSmall()).ToString());
+            Rect iconTile = new Rect(row.x + 8f, row.y + 14f, 34f, 34f);
+            NaniteIndustrialUI.DrawThingIconTile(iconTile, task.product, badgeColor);
 
-            if (Widgets.ButtonText(new Rect(width - 54f, y + 8f, 50f, 24f),
-                    "GR_NaniteTransmuter_Cancel".Translate().ToString()))
+            float contentX = iconTile.xMax + 8f;
+            Rect indexBadge = new Rect(contentX, row.y + 10f, 38f, 18f);
+            GrayMechDrydockPanelWidgets.DrawPill(indexBadge, "#" + index, badgeColor);
+
+            if (NaniteIndustrialUI.DrawFlatButton(
+                    new Rect(row.xMax - 58f, row.y + 9f, 50f, 22f),
+                    "GR_NaniteTransmuter_Cancel".Translate().ToString(),
+                    GrayMechDrydockTabStyle.LockedColor,
+                    playClickSound: false))
             {
                 taskToCancel = task;
             }
 
-            y += 42f;
+            Text.Font = GameFont.Small;
+            Text.Anchor = TextAnchor.MiddleLeft;
+            GUI.color = NaniteIndustrialUI.RowLabelText;
+            Widgets.Label(
+                new Rect(contentX, row.y + 29f, row.xMax - 8f - contentX, 18f),
+                $"<b>{(task.product?.LabelCap.ToString() ?? "?")} × {task.count}</b>"
+                    .Truncate(row.xMax - 8f - contentX));
+
+            Text.Font = GameFont.Tiny;
+            GUI.color = NaniteIndustrialUI.SubTextColor;
+            Widgets.Label(
+                new Rect(contentX, row.y + 46f, row.xMax - 8f - contentX, 16f),
+                "GR_NaniteTransmuter_Cost".Translate(task.cost.ToStringDecimalIfSmall()).ToString());
+
+            GUI.color = Color.white;
+            Text.Font = GameFont.Small;
+            Text.Anchor = TextAnchor.UpperLeft;
+            y += cardHeight + 6f;
         }
 
-        private void DrawPreview(Rect rect, ThingDef def)
+        private void DrawPreview(Rect rect, ThingDef def, Building_NaniteTransmuter building)
         {
-            Widgets.DrawBoxSolid(rect, new Color(0.05f, 0.06f, 0.07f, 0.94f));
-            Widgets.DrawBox(rect, 1);
+            NaniteIndustrialUI.DrawBayBackdrop(rect);
 
-            if (def == null)
-            {
-                animatedPreviewDef = null;
-                Text.Anchor = TextAnchor.MiddleCenter;
-                Widgets.Label(rect, "GR_NaniteTransmuter_PreviewHint".Translate().ToString());
-                Text.Anchor = TextAnchor.UpperLeft;
-                return;
-            }
-
-            Texture icon = def.uiIcon;
-            if (icon == null && def.DrawMatSingle != null)
-            {
-                icon = def.DrawMatSingle.mainTexture;
-            }
-
-            const float Cycle = 6f;
             float now = Time.realtimeSinceStartup;
             if (def != animatedPreviewDef)
             {
@@ -564,108 +777,409 @@ namespace SD.GrayRace.ITabs
                 animatedPreviewStart = now;
             }
 
-            float time = now - animatedPreviewStart;
-            float t = (time % Cycle) / Cycle;
+            bool isRepaint = Event.current.type == EventType.Repaint;
+            Vector2 center = new Vector2(rect.center.x, rect.center.y + 8f);
 
-            // 0.00 - 0.58：灰潮粒子从外围螺旋向中心汇聚
-            // 0.50 - 0.80：产物在粒子核心中逐渐显现
-            // 0.92 - 1.00：产物淡出，重新开始下一轮
-            float gather = Mathf.Clamp01(t / 0.58f);
-            float gatherEase = 1f - Mathf.Pow(1f - gather, 3f);
-            float reveal = Mathf.Clamp01((t - 0.50f) / 0.30f);
-            float fadeOut = Mathf.Clamp01((t - 0.92f) / 0.08f);
-            float iconAlpha = reveal * (1f - fadeOut);
-            float appear = Mathf.Clamp01(t / 0.08f);
-            float pulse = 0.5f + 0.5f * Mathf.Sin(time * 2.2f);
-
-            Vector2 center = rect.center;
-            float maxRadius = Mathf.Min(rect.width, rect.height) * 0.42f;
-
-            for (int i = 0; i < 40; i++)
+            if (isRepaint)
             {
-                float seed = i * 2.399963f;
-                float wobble = 0.70f + 0.30f * Mathf.Sin(i * 1.3f + time * 3.1f);
-                float radius = maxRadius * (1f - gatherEase) * wobble;
-                float angle = seed + gatherEase * 4.2f;
-                float px = center.x + Mathf.Cos(angle) * radius;
-                float py = center.y + Mathf.Sin(angle) * radius;
-                float twinkle = 0.35f + 0.65f * Mathf.Abs(Mathf.Sin(i * 1.7f + time * 9f));
-                float alpha = Mathf.Clamp01(1f - gatherEase) * twinkle * appear;
-                float size = Mathf.Lerp(6.5f, 1.2f, gatherEase);
-                Color color = i % 6 == 0
-                    ? new Color(0.78f, 0.96f, 1f, alpha * 0.9f)
-                    : new Color(0.55f, 0.63f, 0.66f, alpha * 0.75f);
-                Widgets.DrawBoxSolid(new Rect(px, py, size, size), color);
+                float ringRadius = Mathf.Min(rect.width, rect.height) * 0.39f;
+                NaniteConsoleUI.DrawPolygonRing(
+                    center,
+                    ringRadius,
+                    24,
+                    now * 0.16f,
+                    new Color(GrayMechDrydockTabStyle.HullOutline.r, GrayMechDrydockTabStyle.HullOutline.g, GrayMechDrydockTabStyle.HullOutline.b, def != null ? 0.34f : 0.16f),
+                    1f,
+                    dashed: false);
+                NaniteConsoleUI.DrawPolygonRing(
+                    center,
+                    ringRadius * 0.72f,
+                    20,
+                    -now * 0.30f,
+                    new Color(GrayMechDrydockTabStyle.AuxiliaryColor.r, GrayMechDrydockTabStyle.AuxiliaryColor.g, GrayMechDrydockTabStyle.AuxiliaryColor.b, def != null ? 0.36f : 0.16f),
+                    1f,
+                    dashed: true);
             }
 
-            // 汇聚形成的灰潮核心
-            if (t < 0.75f)
+            if (def == null)
             {
-                float coreAlpha = Mathf.Clamp01(1f - t / 0.75f) * 0.55f;
-                float coreSize = Mathf.Lerp(3f, 16f, gatherEase) * (0.85f + 0.15f * pulse);
-                Widgets.DrawBoxSolid(
-                    new Rect(center.x - coreSize * 0.5f, center.y - coreSize * 0.5f, coreSize, coreSize),
-                    new Color(0.72f, 0.95f, 1f, coreAlpha));
-            }
-
-            if (icon != null)
-            {
-                float iconSize = Mathf.Min(rect.width, rect.height) * Mathf.Lerp(0.46f, 0.56f, reveal);
-                Rect iconRect = new Rect(
-                    center.x - iconSize * 0.5f,
-                    center.y - iconSize * 0.5f,
-                    iconSize,
-                    iconSize);
-
-                // 产物外围残留的灰潮粒子
-                if (reveal > 0f)
+                if (isRepaint)
                 {
-                    for (int i = 0; i < 16; i++)
+                    DrawStandbyNanites(center, Mathf.Min(rect.width, rect.height) * 0.32f, now);
+                }
+
+                Text.Font = GameFont.Small;
+                Text.Anchor = TextAnchor.MiddleCenter;
+                GUI.color = NaniteIndustrialUI.SubTextColor;
+                Widgets.Label(rect, "GR_NaniteTransmuter_PreviewHint".Translate().ToString());
+                GUI.color = Color.white;
+                Text.Anchor = TextAnchor.UpperLeft;
+                return;
+            }
+
+            NaniteConsoleUI.ResolveProductTexture(def, out Texture icon, out Color baseColor);
+
+            float time = now - animatedPreviewStart;
+            float t = (time % NaniteConsoleUI.PreviewCycleSeconds) / NaniteConsoleUI.PreviewCycleSeconds;
+
+            float scan = Mathf.Clamp01((t - 0.42f) / 0.36f);
+            float dissolve = Mathf.Clamp01((t - 0.92f) / 0.08f);
+            float masterAlpha = 1f - dissolve;
+            float activeFrontierNormalizedY = Mathf.Clamp01(t < 0.42f ? t / 0.42f : scan);
+
+            float maxBox = Mathf.Min(rect.width, rect.height) * 0.50f;
+            Rect iconRect = NaniteConsoleUI.ComputeFittedIconRect(center, maxBox, icon);
+
+            if (isRepaint)
+            {
+                Vector2[] emitters =
+                {
+                    new Vector2(rect.x + 14f, rect.y + 34f),
+                    new Vector2(rect.xMax - 14f, rect.y + 34f),
+                    new Vector2(rect.x + 14f, rect.yMax - 20f),
+                    new Vector2(rect.xMax - 14f, rect.yMax - 20f)
+                };
+
+                DrawDrydockEmitters(emitters, time, t < 0.78f);
+
+                float frontierY = Mathf.Lerp(iconRect.yMax, iconRect.y, activeFrontierNormalizedY);
+                Vector2 swarmTarget = new Vector2(center.x, frontierY);
+                DrawOuterSwarm(rect, center, swarmTarget, time, t, masterAlpha);
+
+                if (icon != null)
+                {
+                    DrawNaniteVoxelAssembly(
+                        iconRect,
+                        icon,
+                        baseColor,
+                        emitters,
+                        t,
+                        scan,
+                        dissolve,
+                        masterAlpha,
+                        time);
+                }
+
+                if (scan > 0.01f && scan < 0.99f)
+                {
+                    float lineY = Mathf.Lerp(iconRect.yMax, iconRect.y, scan);
+                    float beamWidth = iconRect.width + 26f;
+                    float beamX = center.x - beamWidth * 0.5f;
+
+                    Widgets.DrawBoxSolid(
+                        new Rect(beamX, lineY - 4f, beamWidth, 8f),
+                        new Color(GrayMechDrydockTabStyle.AuxiliaryColor.r, GrayMechDrydockTabStyle.AuxiliaryColor.g, GrayMechDrydockTabStyle.AuxiliaryColor.b, 0.22f));
+                    Widgets.DrawBoxSolid(
+                        new Rect(beamX, lineY - 1f, beamWidth, 2f),
+                        new Color(GrayMechDrydockTabStyle.HullAccentColor.r, GrayMechDrydockTabStyle.HullAccentColor.g, GrayMechDrydockTabStyle.HullAccentColor.b, 0.92f));
+
+                    for (int s = 0; s < 10; s++)
                     {
-                        float angle = i * (Mathf.PI * 2f / 16f) + time * 0.7f;
-                        float radius = iconSize * (0.52f + 0.04f * Mathf.Sin(i * 2.1f + time * 4f));
-                        float px = center.x + Mathf.Cos(angle) * radius;
-                        float py = center.y + Mathf.Sin(angle) * radius;
-                        float alpha = iconAlpha * (0.25f + 0.35f * Mathf.Abs(Mathf.Sin(i * 1.9f + time * 6f)));
-                        Widgets.DrawBoxSolid(new Rect(px, py, 2f, 2f),
-                            new Color(0.72f, 0.92f, 1f, alpha));
+                        float sx = beamX + Mathf.Repeat(s * 0.137f + time * 1.4f, 1f) * beamWidth;
+                        float sy = lineY + Mathf.Sin(time * 18f + s * 2.1f) * 3.5f;
+                        Widgets.DrawBoxSolid(new Rect(sx, sy, 2f, 2f), GrayMechDrydockTabStyle.HullAccentColor);
                     }
                 }
 
-                // 产物从核心中逐渐显现，而不是直接凭空出现
-                // 显现初期带一点灰潮的冷灰色，随扫描线推进恢复产物本色
-                Color old = GUI.color;
-                GUI.color = Color.Lerp(
-                    new Color(0.55f, 0.62f, 0.64f, iconAlpha),
-                    new Color(1f, 1f, 1f, iconAlpha),
-                    reveal);
-                GUI.DrawTexture(iconRect, icon, ScaleMode.ScaleToFit, true);
-                GUI.color = old;
-
-                // 材质化扫描线：随显现进度从下往上扫过产物
-                if (reveal > 0f && reveal < 1f)
-                {
-                    float lineY = iconRect.y + iconRect.height * (1f - reveal);
-                    Widgets.DrawBoxSolid(
-                        new Rect(iconRect.x, lineY - 1f, iconRect.width, 2f),
-                        new Color(0.72f, 0.95f, 1f, 0.75f * (1f - reveal)));
-                }
+                Widgets.DrawBoxSolid(new Rect(rect.x + 2f, rect.yMax - 4f, rect.width - 4f, 2f), GrayMechDrydockTabStyle.BgDark);
+                Widgets.DrawBoxSolid(
+                    new Rect(rect.x + 2f, rect.yMax - 4f, (rect.width - 4f) * t, 2f),
+                    GrayMechDrydockTabStyle.HullOutline);
             }
 
-            Text.Anchor = TextAnchor.UpperCenter;
-            Widgets.Label(new Rect(rect.x + 4f, rect.y + 4f, rect.width - 8f, 24f), def.LabelCap.ToString());
+            string phaseKey = GetPhaseKey(t);
+            Rect phaseBadge = new Rect(rect.x + 8f, rect.y + 7f, 162f, 20f);
+            GrayMechDrydockPanelWidgets.DrawPill(phaseBadge, phaseKey.Translate().ToString(), GrayMechDrydockTabStyle.HullOutline);
+
+            Text.Font = GameFont.Small;
+            Text.Anchor = TextAnchor.MiddleRight;
+            GUI.color = GrayMechDrydockTabStyle.HullAccentColor;
+            Widgets.Label(
+                new Rect(phaseBadge.xMax + 6f, rect.y + 5f, rect.width - phaseBadge.width - 24f, 24f),
+                "<b>" + def.LabelCap + "</b>");
+
+            NaniteTransmuterTask activeTask = building.ActiveTask;
+            if (activeTask != null && activeTask.product == def)
+            {
+                string liveText = "GR_NaniteTransmuter_LiveSynthesis"
+                    .Translate(activeTask.ProgressPercent.ToStringPercent())
+                    .ToString();
+                Rect liveRect = new Rect(rect.center.x - 74f, rect.yMax - 28f, 148f, 20f);
+                GrayMechDrydockPanelWidgets.DrawPill(
+                    liveRect,
+                    liveText,
+                    building.IsAutoWorking ? GrayMechDrydockTabStyle.ReadyColor : GrayMechDrydockTabStyle.SelectedColor);
+            }
+
+            GUI.color = Color.white;
+            Text.Font = GameFont.Small;
             Text.Anchor = TextAnchor.UpperLeft;
         }
 
-        private static int AdjustCount(int current, int delta)
+        private static void DrawStandbyNanites(Vector2 center, float maxRadius, float now)
         {
-            long next = (long)current + delta;
-            if (next < Building_NaniteTransmuter.MinTaskCount)
+            for (int i = 0; i < 18; i++)
             {
-                return Building_NaniteTransmuter.MinTaskCount;
+                float angle = i * (Mathf.PI * 2f / 18f) + now * (i % 2 == 0 ? 0.25f : -0.18f);
+                float radius = maxRadius * (0.45f + 0.45f * Mathf.Sin(i * 1.7f + now * 0.6f));
+                float px = center.x + Mathf.Cos(angle) * radius;
+                float py = center.y + Mathf.Sin(angle) * radius;
+                float alpha = 0.22f + 0.24f * Mathf.Abs(Mathf.Sin(now * 2f + i));
+                Color c = i % 3 == 0 ? GrayMechDrydockTabStyle.AuxiliaryColor : GrayMechDrydockTabStyle.HullOutline;
+                c.a = alpha;
+                Widgets.DrawBoxSolid(new Rect(px - 1f, py - 1f, 2.5f, 2.5f), c);
+            }
+        }
+
+        private static void DrawDrydockEmitters(Vector2[] emitters, float time, bool activeGlow)
+        {
+            float activity = activeGlow ? 1f : 0.45f;
+            float pulse = 0.65f + 0.35f * Mathf.Sin(time * 5.2f);
+            for (int i = 0; i < emitters.Length; i++)
+            {
+                Vector2 p = emitters[i];
+                Widgets.DrawBoxSolidWithOutline(
+                    new Rect(p.x - 4f, p.y - 4f, 8f, 8f),
+                    new Color(GrayMechDrydockTabStyle.HullOutline.r, GrayMechDrydockTabStyle.HullOutline.g, GrayMechDrydockTabStyle.HullOutline.b, 0.25f * activity),
+                    new Color(GrayMechDrydockTabStyle.HullAccentColor.r, GrayMechDrydockTabStyle.HullAccentColor.g, GrayMechDrydockTabStyle.HullAccentColor.b, 0.85f * activity * pulse),
+                    1);
+                Widgets.DrawBoxSolid(
+                    new Rect(p.x - 1.5f, p.y - 1.5f, 3f, 3f),
+                    new Color(GrayMechDrydockTabStyle.SelectedColor.r, GrayMechDrydockTabStyle.SelectedColor.g, GrayMechDrydockTabStyle.SelectedColor.b, activity * pulse));
+            }
+        }
+
+        private static void DrawOuterSwarm(
+            Rect rect,
+            Vector2 center,
+            Vector2 swarmTarget,
+            float time,
+            float t,
+            float masterAlpha)
+        {
+            float maxRadius = Mathf.Min(rect.width, rect.height) * 0.47f;
+            float swarmIntensity = t < 0.62f ? 1f : Mathf.Lerp(1f, 0.35f, Mathf.Clamp01((t - 0.62f) / 0.22f));
+
+            for (int i = 0; i < AmbientSwarmCount; i++)
+            {
+                float phase = Mathf.Repeat(time * (0.28f + (i % 5) * 0.04f) + i / (float)AmbientSwarmCount, 1f);
+                float ease = 1f - Mathf.Pow(1f - phase, 2.2f);
+                float angle = i * 2.399963f + ease * 3.8f + time * 0.35f;
+                float radius = maxRadius * (1f - ease * 0.86f) * (0.82f + 0.18f * Mathf.Sin(i * 1.3f + time * 2.5f));
+
+                Vector2 anchor = Vector2.Lerp(center, swarmTarget, ease * 0.75f);
+                float px = anchor.x + Mathf.Cos(angle) * radius;
+                float py = anchor.y + Mathf.Sin(angle) * radius;
+
+                float fade = Mathf.Sin(phase * Mathf.PI);
+                float twinkle = 0.45f + 0.55f * Mathf.Abs(Mathf.Sin(time * 8f + i * 1.9f));
+                float alpha = fade * twinkle * swarmIntensity * masterAlpha;
+                float moteSize = Mathf.Lerp(4.2f, 1.4f, ease);
+
+                Color color;
+                if (i % 7 == 0)
+                {
+                    color = new Color(GrayMechDrydockTabStyle.HullAccentColor.r, GrayMechDrydockTabStyle.HullAccentColor.g, GrayMechDrydockTabStyle.HullAccentColor.b, alpha * 0.95f);
+                }
+                else if (i % 3 == 0)
+                {
+                    color = new Color(GrayMechDrydockTabStyle.AuxiliaryColor.r, GrayMechDrydockTabStyle.AuxiliaryColor.g, GrayMechDrydockTabStyle.AuxiliaryColor.b, alpha * 0.82f);
+                }
+                else
+                {
+                    color = new Color(0.55f, 0.64f, 0.65f, alpha * 0.78f);
+                }
+
+                Widgets.DrawBoxSolid(new Rect(px - moteSize * 0.5f, py - moteSize * 0.5f, moteSize, moteSize), color);
+            }
+        }
+
+        private static void DrawNaniteVoxelAssembly(
+            Rect iconRect,
+            Texture icon,
+            Color baseColor,
+            Vector2[] emitters,
+            float t,
+            float scan,
+            float dissolve,
+            float masterAlpha,
+            float time)
+        {
+            if (scan >= 0.99f && dissolve <= 0.001f)
+            {
+                Color old = GUI.color;
+                GUI.color = new Color(baseColor.r, baseColor.g, baseColor.b, masterAlpha);
+                GUI.DrawTexture(iconRect, icon, ScaleMode.ScaleToFit, true);
+                GUI.color = old;
+                DrawDrydockSentinelOrbit(iconRect, time, masterAlpha);
+                return;
             }
 
-            return next > int.MaxValue ? int.MaxValue : (int)next;
+            const int gridN = NaniteConsoleUI.AssemblyGridSize;
+            float cellW = iconRect.width / gridN;
+            float cellH = iconRect.height / gridN;
+            float uvStep = 1f / gridN;
+            float maxScatter = Mathf.Min(iconRect.width, iconRect.height) * 0.85f;
+            Color latticeTeal = GrayMechDrydockTabStyle.HullOutline;
+            int tetherBudget = 8;
+
+            Color savedColor = GUI.color;
+
+            for (int gy = 0; gy < gridN; gy++)
+            {
+                float cellNormY = 1f - (gy + 0.5f) / gridN;
+                float uvV = 1f - (float)(gy + 1) / gridN;
+
+                for (int gx = 0; gx < gridN; gx++)
+                {
+                    int idx = gy * gridN + gx;
+                    float cellStart = NaniteConsoleUI.CellOrder[idx] * 0.42f;
+                    float assemble = Mathf.Clamp01((t - cellStart) / 0.16f);
+
+                    float targetX = iconRect.x + gx * cellW;
+                    float targetY = iconRect.y + gy * cellH;
+                    Vector2 targetCenter = new Vector2(targetX + cellW * 0.5f, targetY + cellH * 0.5f);
+
+                    if (assemble <= 0.001f)
+                    {
+                        float approach = Mathf.Clamp01(t / Mathf.Max(0.05f, cellStart));
+                        float angle = NaniteConsoleUI.CellScatterAngle[idx] + (1f - approach) * 2.8f;
+                        float dist = maxScatter * NaniteConsoleUI.CellScatterDist[idx] * (1.15f - approach * 0.55f);
+                        float px = targetCenter.x + Mathf.Cos(angle) * dist;
+                        float py = targetCenter.y + Mathf.Sin(angle) * dist;
+                        float alpha = (0.25f + 0.45f * approach) * masterAlpha;
+                        Color carrierColor = idx % 3 == 0 ? GrayMechDrydockTabStyle.AuxiliaryColor : new Color(0.55f, 0.64f, 0.65f);
+                        carrierColor.a = alpha;
+                        Widgets.DrawBoxSolid(new Rect(px - 1.5f, py - 1.5f, 3f, 3f), carrierColor);
+                        continue;
+                    }
+
+                    Rect uvRect = new Rect((float)gx / gridN, uvV, uvStep, uvStep);
+
+                    if (assemble < 1f)
+                    {
+                        float ease = 1f - Mathf.Pow(1f - assemble, 3f);
+                        float scatter = (1f - ease) * maxScatter * NaniteConsoleUI.CellScatterDist[idx];
+                        float angle = NaniteConsoleUI.CellScatterAngle[idx] + (1f - ease) * 2.2f;
+                        Vector2 curCenter = targetCenter + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * scatter;
+
+                        float scale = Mathf.Lerp(0.55f, 1.04f, ease);
+                        float w = cellW * scale;
+                        float h = cellH * scale;
+                        Rect cellRect = new Rect(curCenter.x - w * 0.5f, curCenter.y - h * 0.5f, w, h);
+
+                        float lockFlash = Mathf.Clamp01(1f - Mathf.Abs(assemble - 0.90f) * 9f);
+                        Color flyColor = Color.Lerp(GrayMechDrydockTabStyle.AuxiliaryColor, GrayMechDrydockTabStyle.HullAccentColor, lockFlash);
+                        flyColor.a = Mathf.Clamp01(assemble * 1.15f) * masterAlpha;
+
+                        GUI.color = flyColor;
+                        GUI.DrawTextureWithTexCoords(cellRect, icon, uvRect);
+
+                        float botSize = Mathf.Lerp(3f, 2f, ease);
+                        Widgets.DrawBoxSolid(
+                            new Rect(curCenter.x - botSize * 0.5f, curCenter.y - botSize * 0.5f, botSize, botSize),
+                            new Color(GrayMechDrydockTabStyle.HullAccentColor.r, GrayMechDrydockTabStyle.HullAccentColor.g, GrayMechDrydockTabStyle.HullAccentColor.b, (0.70f + 0.30f * lockFlash) * masterAlpha));
+
+                        if (lockFlash > 0.25f)
+                        {
+                            float sparkSize = 4f * lockFlash;
+                            Widgets.DrawBoxSolid(
+                                new Rect(targetCenter.x - sparkSize * 0.5f, targetCenter.y - sparkSize * 0.5f, sparkSize, sparkSize),
+                                new Color(GrayMechDrydockTabStyle.SelectedColor.r, GrayMechDrydockTabStyle.SelectedColor.g, GrayMechDrydockTabStyle.SelectedColor.b, lockFlash * 0.70f * masterAlpha));
+                        }
+
+                        if (tetherBudget > 0 && assemble > 0.12f && assemble < 0.85f && idx % 3 == 0)
+                        {
+                            tetherBudget--;
+                            Vector2 emitter = emitters[NaniteConsoleUI.CellEmitterIndex[idx]];
+                            Widgets.DrawLine(
+                                emitter,
+                                curCenter,
+                                new Color(GrayMechDrydockTabStyle.HullOutline.r, GrayMechDrydockTabStyle.HullOutline.g, GrayMechDrydockTabStyle.HullOutline.b, 0.25f * masterAlpha),
+                                1f);
+                        }
+
+                        continue;
+                    }
+
+                    float matFactor = Mathf.Clamp01((scan * 1.18f - cellNormY) / 0.18f);
+                    Color cellColor = Color.Lerp(latticeTeal, baseColor, matFactor);
+                    float cellAlpha = Mathf.Lerp(0.72f, 1f, matFactor) * masterAlpha;
+
+                    Rect drawRect;
+                    if (dissolve > 0.001f)
+                    {
+                        float disperse = dissolve * dissolve * maxScatter * 0.65f * NaniteConsoleUI.CellScatterDist[idx];
+                        float angle = NaniteConsoleUI.CellScatterAngle[idx] + dissolve * 1.8f;
+                        Vector2 dispersedCenter = targetCenter + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * disperse;
+                        float shrink = Mathf.Lerp(1f, 0.5f, dissolve);
+                        float dw = cellW * shrink;
+                        float dh = cellH * shrink;
+                        drawRect = new Rect(dispersedCenter.x - dw * 0.5f, dispersedCenter.y - dh * 0.5f, dw, dh);
+                        cellColor = Color.Lerp(cellColor, GrayMechDrydockTabStyle.AuxiliaryColor, dissolve * 0.8f);
+                    }
+                    else
+                    {
+                        drawRect = new Rect(targetX, targetY, cellW + 0.4f, cellH + 0.4f);
+                    }
+
+                    cellColor.a = cellAlpha;
+                    GUI.color = cellColor;
+                    GUI.DrawTextureWithTexCoords(drawRect, icon, uvRect);
+
+                    if (matFactor < 0.90f && (gx + gy) % 2 == 0)
+                    {
+                        float nodeAlpha = (0.35f + 0.35f * Mathf.Sin(time * 10f + idx)) * (1f - matFactor) * masterAlpha;
+                        Widgets.DrawBoxSolid(
+                            new Rect(targetCenter.x - 1f, targetCenter.y - 1f, 2f, 2f),
+                            new Color(GrayMechDrydockTabStyle.HullAccentColor.r, GrayMechDrydockTabStyle.HullAccentColor.g, GrayMechDrydockTabStyle.HullAccentColor.b, nodeAlpha));
+                    }
+                }
+            }
+
+            GUI.color = savedColor;
+        }
+
+        private static void DrawDrydockSentinelOrbit(Rect iconRect, float time, float masterAlpha)
+        {
+            Vector2 iconCenter = iconRect.center;
+            float orbitRadius = Mathf.Max(iconRect.width, iconRect.height) * 0.56f;
+            for (int s = 0; s < 8; s++)
+            {
+                float ang = s * (Mathf.PI * 2f / 8f) + time * 1.15f;
+                float r = orbitRadius + Mathf.Sin(time * 3.5f + s * 1.4f) * 4f;
+                float sx = iconCenter.x + Mathf.Cos(ang) * r;
+                float sy = iconCenter.y + Mathf.Sin(ang) * r;
+                float sa = (0.45f + 0.45f * Mathf.Abs(Mathf.Sin(time * 5f + s))) * masterAlpha;
+                Widgets.DrawBoxSolid(
+                    new Rect(sx - 1.5f, sy - 1.5f, 3f, 3f),
+                    new Color(GrayMechDrydockTabStyle.AuxiliaryColor.r, GrayMechDrydockTabStyle.AuxiliaryColor.g, GrayMechDrydockTabStyle.AuxiliaryColor.b, sa));
+            }
+        }
+
+        private static string GetPhaseKey(float t)
+        {
+            if (t < 0.34f)
+            {
+                return "GR_NaniteTransmuter_PhaseSwarm";
+            }
+
+            if (t < 0.52f)
+            {
+                return "GR_NaniteTransmuter_PhaseLattice";
+            }
+
+            if (t < 0.78f)
+            {
+                return "GR_NaniteTransmuter_PhaseMaterialize";
+            }
+
+            if (t < 0.92f)
+            {
+                return "GR_NaniteTransmuter_PhaseStabilized";
+            }
+
+            return "GR_NaniteTransmuter_PhaseDissolve";
         }
 
         private static List<ThingDef> AllProducts
@@ -690,17 +1204,6 @@ namespace SD.GrayRace.ITabs
                     string.Compare(left.LabelCap.RawText, right.LabelCap.RawText, StringComparison.OrdinalIgnoreCase));
                 return allProducts;
             }
-        }
-
-        private static string FormatTicks(long ticks)
-        {
-            if (ticks <= 0L)
-            {
-                return "0";
-            }
-
-            int clamped = (int)Math.Min((long)int.MaxValue, ticks);
-            return clamped.ToStringTicksToPeriod();
         }
     }
 }

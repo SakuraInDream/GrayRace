@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LanguageData>
+
+  <GR_NaniteReconfiguratorTab>Nanite Reconfigurator</GR_NaniteReconfiguratorTab>
+  <GR_NaniteReconfigurator_TopTitle>Matter Assimilation</GR_NaniteReconfigurator_TopTitle>
+  <GR_NaniteReconfigurator_QueuedTasks>Queued Tasks: {0}</GR_NaniteReconfigurator_QueuedTasks>
+  <GR_NaniteReconfigurator_QueuedOutput>Est. Total Yield: {0} Nanites</GR_NaniteReconfigurator_QueuedOutput>
+  <GR_NaniteReconfigurator_RateHint>Rate: 100 units / 600 ticks (mass-based only)</GR_NaniteReconfigurator_RateHint>
+  <GR_NaniteReconfigurator_MaterialList>Metallic Matrix</GR_NaniteReconfigurator_MaterialList>
+  <GR_NaniteReconfigurator_MapCountHeader>On Map</GR_NaniteReconfigurator_MapCountHeader>
+  <GR_NaniteReconfigurator_MapCountTip>Available (unforbidden) on map: {0}</GR_NaniteReconfigurator_MapCountTip>
+  <GR_NaniteReconfigurator_PreviewHint>Select target material to assimilate</GR_NaniteReconfigurator_PreviewHint>
+  <GR_NaniteReconfigurator_SelectedMaterial>Input: {0}</GR_NaniteReconfigurator_SelectedMaterial>
+  <GR_NaniteReconfigurator_Quantity>Input Quantity (Min 100)</GR_NaniteReconfigurator_Quantity>
+  <GR_NaniteReconfigurator_StepHint>Shift ×10 / Ctrl ×100</GR_NaniteReconfigurator_StepHint>
+  <GR_NaniteReconfigurator_EstimatedTime>Est. Duration: {0}</GR_NaniteReconfigurator_EstimatedTime>
+  <GR_NaniteReconfigurator_EstimatedYield>Est. Yield: {0} Nanites</GR_NaniteReconfigurator_EstimatedYield>
+  <GR_NaniteReconfigurator_MapAvailable>Map Available: {0}</GR_NaniteReconfigurator_MapAvailable>
+  <GR_NaniteReconfigurator_AddToQueue>Queue Assimilation</GR_NaniteReconfigurator_AddToQueue>
+  <GR_NaniteReconfigurator_Queue>Assimilation Queue</GR_NaniteReconfigurator_Queue>
+  <GR_NaniteReconfigurator_NoTask>Queue Empty</GR_NaniteReconfigurator_NoTask>
+  <GR_NaniteReconfigurator_ActiveTask>{0} × {1} → {2} Nanites</GR_NaniteReconfigurator_ActiveTask>
+  <GR_NaniteReconfigurator_Output>Yield: {0} Nanites</GR_NaniteReconfigurator_Output>
+  <GR_NaniteReconfigurator_QueuedTask>{0}. {1} × {2} → {3} Nanites</GR_NaniteReconfigurator_QueuedTask>
+  <GR_NaniteReconfigurator_Cancel>Cancel</GR_NaniteReconfigurator_Cancel>
+  <GR_NaniteReconfigurator_None>None</GR_NaniteReconfigurator_None>
+  <GR_NaniteReconfigurator_NoMaterial>No material selected</GR_NaniteReconfigurator_NoMaterial>
+  <GR_NaniteReconfigurator_InvalidMaterial>This material cannot be assimilated</GR_NaniteReconfigurator_InvalidMaterial>
+  <GR_NaniteReconfigurator_MinCount>Minimum batch size is 100</GR_NaniteReconfigurator_MinCount>
+  <GR_NaniteReconfigurator_NotEnoughMaterial>Insufficient material on map</GR_NaniteReconfigurator_NotEnoughMaterial>
+  <GR_NaniteReconfigurator_DebugCompleteCurrentButton>Finish 1</GR_NaniteReconfigurator_DebugCompleteCurrentButton>
+  <GR_NaniteReconfigurator_DebugCompleteAllButton>Finish All</GR_NaniteReconfigurator_DebugCompleteAllButton>
+  <GR_NaniteReconfigurator_DebugCompleteCurrentTip>God mode: Complete the active assimilation task immediately.</GR_NaniteReconfigurator_DebugCompleteCurrentTip>
+  <GR_NaniteReconfigurator_DebugCompleteAllTip>God mode: Complete all queued assimilation tasks immediately.</GR_NaniteReconfigurator_DebugCompleteAllTip>
+  <GR_NaniteReconfigurator_SearchPlaceholder>Filter metal...</GR_NaniteReconfigurator_SearchPlaceholder>
+  <GR_NaniteReconfigurator_MaxCount>Max</GR_NaniteReconfigurator_MaxCount>
+  <GR_NaniteReconfigurator_MaxCountTip>Set quantity to all available units of this material on the map.</GR_NaniteReconfigurator_MaxCountTip>
+  <GR_NaniteReconfigurator_StatusActive>ASSIMILATING</GR_NaniteReconfigurator_StatusActive>
+  <GR_NaniteReconfigurator_StatusStandby>STANDBY</GR_NaniteReconfigurator_StatusStandby>
+  <GR_NaniteReconfigurator_StatusNoPower>OFFLINE</GR_NaniteReconfigurator_StatusNoPower>
+  <GR_NaniteReconfigurator_StatusBroken>FAULT</GR_NaniteReconfigurator_StatusBroken>
+  <GR_NaniteReconfigurator_PhaseDeconstruct>01 // DECONSTRUCTION SCAN</GR_NaniteReconfigurator_PhaseDeconstruct>
+  <GR_NaniteReconfigurator_PhaseStream>02 // PARTICLE STREAM</GR_NaniteReconfigurator_PhaseStream>
+  <GR_NaniteReconfigurator_PhaseCondense>03 // NANITE CONDENSATION</GR_NaniteReconfigurator_PhaseCondense>
+  <GR_NaniteReconfigurator_PhaseOutput>04 // ASSIMILATED</GR_NaniteReconfigurator_PhaseOutput>
+  <GR_NaniteReconfigurator_PhaseReset>00 // FIELD RESET</GR_NaniteReconfigurator_PhaseReset>
+  <GR_NaniteReconfigurator_LiveTask>LIVE: {0}</GR_NaniteReconfigurator_LiveTask>
+
+</LanguageData>

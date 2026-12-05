@@ -4,7 +4,7 @@
   <SD.GrayRace.Defs.GRMechModuleDef Name="GR_MechModule_Autocannon1Base" Abstract="True">
     <label>Autocannon</label>
     <description>A large-caliber ballistic weapon that fires explosive shells. These autocannons are prized mainly for their extremely high rate of fire.</description>
-    <iconPath>Icon/ShipParts/ship_part_mass_driver_1</iconPath>
+    <iconPath>Icon/ShipParts/AutoCannonI</iconPath>
     <slotFamily>Autocannon</slotFamily>
     <researchPrerequisites>
       <li>GR_T1MechTech</li>
@@ -64,7 +64,7 @@
   <SD.GrayRace.Defs.GRMechModuleDef Name="GR_MechModule_Autocannon2Base" Abstract="True">
     <label>Ripper Cannon</label>
     <description>These upgraded autocannons have more sophisticated tracking and fire-control systems, which also increase their rate of fire.</description>
-    <iconPath>Icon/ShipParts/ship_part_mass_driver_2</iconPath>
+    <iconPath>Icon/ShipParts/AutoCannonII</iconPath>
     <slotFamily>RipperCannons</slotFamily>
     <researchPrerequisites>
       <li>GR_T2MechTech</li>
@@ -127,7 +127,7 @@
   <SD.GrayRace.Defs.GRMechModuleDef Name="GR_MechModule_Autocannon3Base" Abstract="True">
     <label>Stormfire Cannon</label>
     <description>An advanced automatic cannon that can pour a barrage of high-explosive shells onto a target.</description>
-    <iconPath>Icon/ShipParts/ship_part_mass_driver_3</iconPath>
+    <iconPath>Icon/ShipParts/AutoCannonIII</iconPath>
     <slotFamily>StormfireCannons</slotFamily>
     <researchPrerequisites>
       <li>GR_T3MechTech</li>

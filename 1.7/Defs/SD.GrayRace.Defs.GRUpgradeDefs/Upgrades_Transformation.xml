@@ -95,19 +95,6 @@
     <uiOrder>30</uiOrder>
   </SD.GrayRace.Defs.GRUpgradeDef>
 
-  <!-- 推进器 -->
-  <SD.GrayRace.Defs.GRUpgradeDef>
-    <defName>GR_Transform_Torso_Thruster</defName>
-    <label>Thruster</label>
-    <description>.</description>
-    <targetBodyPart>Nano_Torso</targetBodyPart>
-    <hediffToApply>GR_Hediff_Thruster</hediffToApply>
-    <researchPrerequisites>
-      <li>GR_T3Upgrades</li>
-    </researchPrerequisites>
-    <uiOrder>30</uiOrder>
-  </SD.GrayRace.Defs.GRUpgradeDef>
-
   <!-- ================================== 腿部变形 ================================== -->
 
 

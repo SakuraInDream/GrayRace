@@ -298,7 +298,44 @@
     <uiOrder>130</uiOrder>
   </SD.GrayRace.Defs.GRUpgradeDef>
 
+  <!--机械师远程护盾芯片 -->
+  <SD.GrayRace.Defs.GRUpgradeDef>
+    <defName>GR_Plugin_Brain_RemoteShielder</defName>
+    <label>Remote shielder</label>
+    <description>An implant which allows the mechanitor to place a personal defense shield on a mech. The mechanitor must continuously focus on the mech in order to maintain the shield.\n\nPlacing a shield at a distance requires a substantial amount of focused energy. It can be used to save a mech at a critical moment.\n\nThis implant can be self-installed in the same way as the mechlink.\n\nThis implant can be installed up to 3 times to increase its range and shield energy.</description>
+    <!-- <iconPath>UI/Upgrades/CombatChip</iconPath> -->
+    <targetBodyPart>Nano_Brain</targetBodyPart>
+    <hediffToApply>GR_Hediff_RemoteShielder</hediffToApply>
+    <researchPrerequisites>
+      <li>HighMechtech</li>
+    </researchPrerequisites>
+    <requiredMaterials>
+      <RemoteShielder>3</RemoteShielder>
+    </requiredMaterials>
+    <workAmount>1</workAmount>
+    <uiOrder>1</uiOrder>
+  </SD.GrayRace.Defs.GRUpgradeDef>
+
+  <!--机械师远程维修芯片 -->
+  <SD.GrayRace.Defs.GRUpgradeDef>
+    <defName>GR_Plugin_Brain_RemoteRepairer</defName>
+    <label>Remote repairer</label>
+    <description>A mechlink upgrade which allows the mechanitor to repair mechs from a distance. The user links with the mechanoid and uses their own brain to psychically guide its self-repair mechanites.\n\nThis implant can be self-installed without surgery.\n\nThis implant can be installed up to 3 times to increase its range.</description>
+    <!-- <iconPath>UI/Upgrades/CombatChip</iconPath> -->
+    <targetBodyPart>Nano_Brain</targetBodyPart>
+    <hediffToApply>GR_Hediff_RemoteRepairer</hediffToApply>
+    <researchPrerequisites>
+      <li>HighMechtech</li>
+    </researchPrerequisites>
+    <requiredMaterials>
+      <RemoteRepairer>3</RemoteRepairer>
+    </requiredMaterials>
+    <workAmount>1</workAmount>
+    <uiOrder>2</uiOrder>
+  </SD.GrayRace.Defs.GRUpgradeDef>
   <!-- ================================== 心脏插件 ================================== -->
+
+  <!--效率增强器-->
   <SD.GrayRace.Defs.GRUpgradeDef>
     <defName>GR_Plugin_Heart_EfficiencyBooster</defName>
     <label>EfficiencyBooster</label>
@@ -318,6 +355,95 @@
     <requiredSkill>Crafting</requiredSkill>
     <minSkillLevel>6</minSkillLevel>
     <uiOrder>30</uiOrder>
+  </SD.GrayRace.Defs.GRUpgradeDef>
+
+  <!-- 灰潮源质存储器 -->
+  <SD.GrayRace.Defs.GRUpgradeDef>
+    <defName>GR_Plugin_NanitesMemoryPrimary</defName>
+    <label>Primary nanites memory</label>
+    <description>As its name suggests, a storage unit for Zro. It raises the Gray's internal Zro storage capacity. It is designed in a small form that barely hinders movement.</description>
+    <!-- <iconPath>UI/Upgrades/CombatChip</iconPath> -->
+    <targetBodyPart>Nano_Heart</targetBodyPart>
+    <hediffToApply>GR_Hediff_NanitesMemoryPrimary</hediffToApply>
+    <exclusionTags>
+      <li>NanitesMemory</li>
+    </exclusionTags>
+    <researchPrerequisites>
+      <li>GR_T1Upgrades</li>
+    </researchPrerequisites>
+    <requiredMaterials>
+      <GR_Nanites>20</GR_Nanites>
+      <GR_Alloy>20</GR_Alloy>
+      <ComponentIndustrial>10</ComponentIndustrial>
+    </requiredMaterials>
+    <workAmount>120</workAmount>
+    <uiOrder>100</uiOrder>
+  </SD.GrayRace.Defs.GRUpgradeDef>
+
+  <SD.GrayRace.Defs.GRUpgradeDef>
+    <defName>GR_Plugin_NanitesMemoryIntermediate</defName>
+    <label>Intermediate nanites memory</label>
+    <description>As its name suggests, a storage unit for Zro. Its larger size and manufacturing cost allow a more efficient compression method. It greatly increases storage capacity, while its well-controlled size and distribution do not affect movement.</description>
+    <!-- <iconPath>UI/Upgrades/CombatChip</iconPath> -->
+    <targetBodyPart>Nano_Heart</targetBodyPart>
+    <hediffToApply>GR_Hediff_NanitesMemoryIntermediate</hediffToApply>
+    <exclusionTags>
+      <li>NanitesMemory</li>
+    </exclusionTags>
+    <researchPrerequisites>
+      <li>GR_T2Upgrades</li>
+    </researchPrerequisites>
+    <requiredMaterials>
+      <GR_Nanites>50</GR_Nanites>
+      <GR_Alloy>50</GR_Alloy>
+      <ComponentSpacer>2</ComponentSpacer>
+    </requiredMaterials>
+    <workAmount>120</workAmount>
+    <uiOrder>110</uiOrder>
+  </SD.GrayRace.Defs.GRUpgradeDef>
+
+  <SD.GrayRace.Defs.GRUpgradeDef>
+    <defName>GR_Plugin_NanitesMemoryAdvanced</defName>
+    <label>Advanced nanites memory</label>
+    <description>As its name suggests, a storage unit for Zro. This model is generally used only for transport. It hinders the Gray's mobility to some extent and also draws a small amount of core processing power to compress Zro.</description>
+    <!-- <iconPath>UI/Upgrades/CombatChip</iconPath> -->
+    <targetBodyPart>Nano_Heart</targetBodyPart>
+    <hediffToApply>GR_Hediff_NanitesMemoryAdvanced</hediffToApply>
+    <exclusionTags>
+      <li>NanitesMemory</li>
+    </exclusionTags>
+    <researchPrerequisites>
+      <li>GR_T3Upgrades</li>
+    </researchPrerequisites>
+    <requiredMaterials>
+      <GR_Nanites>100</GR_Nanites>
+      <GR_Alloy>100</GR_Alloy>
+      <ComponentSpacer>5</ComponentSpacer>
+    </requiredMaterials>
+    <workAmount>120</workAmount>
+    <uiOrder>120</uiOrder>
+  </SD.GrayRace.Defs.GRUpgradeDef>
+
+  <SD.GrayRace.Defs.GRUpgradeDef>
+    <defName>GR_Plugin_NanitesMemoryUltimate</defName>
+    <label>Ultimate nanites memory</label>
+    <description>As its name suggests, a storage unit for Zro. It is basically only seen in transport operations for large-scale construction. A plugin of this level seriously affects core processing power and mobility—enough that some Gray regard it as punishment.</description>
+    <!-- <iconPath>UI/Upgrades/CombatChip</iconPath> -->
+    <targetBodyPart>Nano_Heart</targetBodyPart>
+    <hediffToApply>GR_Hediff_NanitesMemoryUltimate</hediffToApply>
+    <exclusionTags>
+      <li>NanitesMemory</li>
+    </exclusionTags>
+    <researchPrerequisites>
+      <li>GR_T4Upgrades</li>
+    </researchPrerequisites>
+    <requiredMaterials>
+      <GR_Nanites>200</GR_Nanites>
+      <GR_Alloy>200</GR_Alloy>
+      <ComponentSpacer>10</ComponentSpacer>
+    </requiredMaterials>
+    <workAmount>120</workAmount>
+    <uiOrder>130</uiOrder>
   </SD.GrayRace.Defs.GRUpgradeDef>
 
   <!-- ================================== 眼部插件 ================================== -->
@@ -354,9 +480,9 @@
       <li>GR_T3Upgrades</li>
     </researchPrerequisites>
     <requiredMaterials>
-      <GR_Nanites>100</GR_Nanites>
-      <ComponentSpacer>10</ComponentSpacer>
-      <Silver>100</Silver>
+      <GR_Nanites>250</GR_Nanites>
+      <ComponentSpacer>20</ComponentSpacer>
+      <Gold>500</Gold>
     </requiredMaterials>
     <workAmount>1200</workAmount>
     <requiredSkill>Crafting</requiredSkill>
@@ -365,93 +491,69 @@
   </SD.GrayRace.Defs.GRUpgradeDef>
 
   <!-- ================================== 躯干插件 ================================== -->
-  <!-- 灰潮源质存储器 -->
+
+  <!-- 推进器 -->
   <SD.GrayRace.Defs.GRUpgradeDef>
-    <defName>GR_Plugin_NanitesMemoryPrimary</defName>
-    <label>Primary nanites memory</label>
-    <description>As its name suggests, a storage unit for Zro. It raises the Gray's internal Zro storage capacity. It is designed in a small form that barely hinders movement.</description>
-    <!-- <iconPath>UI/Upgrades/CombatChip</iconPath> -->
+    <defName>GR_Plugin_Torso_Thruster</defName>
+    <label>Thruster</label>
+    <description>.</description>
     <targetBodyPart>Nano_Torso</targetBodyPart>
-    <hediffToApply>GR_Hediff_NanitesMemoryPrimary</hediffToApply>
-    <exclusionTags>
-      <li>NanitesMemory</li>
-    </exclusionTags>
+    <hediffToApply>GR_Hediff_Thruster</hediffToApply>
     <researchPrerequisites>
-      <li>GR_T1Upgrades</li>
+      <li>GR_T3Upgrades</li>
     </researchPrerequisites>
     <requiredMaterials>
-      <GR_Nanites>20</GR_Nanites>
-      <GR_Alloy>20</GR_Alloy>
-      <ComponentIndustrial>10</ComponentIndustrial>
+      <GR_Nanites>500</GR_Nanites>
+      <ComponentSpacer>10</ComponentSpacer>
+      <GR_Alloy>200</GR_Alloy>
     </requiredMaterials>
-    <workAmount>120</workAmount>
-    <uiOrder>100</uiOrder>
+    <workAmount>1200</workAmount>
+    <uiOrder>20</uiOrder>
   </SD.GrayRace.Defs.GRUpgradeDef>
 
+  <!--硬化表皮-->
   <SD.GrayRace.Defs.GRUpgradeDef>
-    <defName>GR_Plugin_NanitesMemoryIntermediate</defName>
-    <label>Intermediate nanites memory</label>
-    <description>As its name suggests, a storage unit for Zro. Its larger size and manufacturing cost allow a more efficient compression method. It greatly increases storage capacity, while its well-controlled size and distribution do not affect movement.</description>
-    <!-- <iconPath>UI/Upgrades/CombatChip</iconPath> -->
+    <defName>GR_Plugin_Torso_HardenedSkin</defName>
+    <label>Hardened Skin</label>
+    <description>A skin hardening plugin that increases the Gray's natural armor. It is a product of the Gray's own research and development, and its effect is far superior to that of the Empire's version.</description>
     <targetBodyPart>Nano_Torso</targetBodyPart>
-    <hediffToApply>GR_Hediff_NanitesMemoryIntermediate</hediffToApply>
+    <hediffToApply>GR_Hediff_HardenedSkin</hediffToApply>
     <exclusionTags>
-      <li>NanitesMemory</li>
+      <li>SkinPlugin</li>
     </exclusionTags>
     <researchPrerequisites>
       <li>GR_T2Upgrades</li>
     </researchPrerequisites>
     <requiredMaterials>
       <GR_Nanites>50</GR_Nanites>
-      <GR_Alloy>50</GR_Alloy>
-      <ComponentSpacer>2</ComponentSpacer>
+      <GR_Alloy>10</GR_Alloy>
     </requiredMaterials>
-    <workAmount>120</workAmount>
-    <uiOrder>110</uiOrder>
+    <workAmount>1200</workAmount>
+    <uiOrder>30</uiOrder>
   </SD.GrayRace.Defs.GRUpgradeDef>
 
+  <!--合金外壳-->
   <SD.GrayRace.Defs.GRUpgradeDef>
-    <defName>GR_Plugin_NanitesMemoryAdvanced</defName>
-    <label>Advanced nanites memory</label>
-    <description>As its name suggests, a storage unit for Zro. This model is generally used only for transport. It hinders the Gray's mobility to some extent and also draws a small amount of core processing power to compress Zro.</description>
-    <!-- <iconPath>UI/Upgrades/CombatChip</iconPath> -->
+    <defName>GR_Plugin_Torso_AlloySkin</defName>
+    <label>Alloy Skin</label>
+    <description>A skin hardening plugin that increases the Gray's natural armor. It is a product of the Gray's own research and development, and its effect is far superior to that of the Empire's version.</description>
     <targetBodyPart>Nano_Torso</targetBodyPart>
-    <hediffToApply>GR_Hediff_NanitesMemoryAdvanced</hediffToApply>
+    <hediffToApply>GR_Hediff_AlloySkin</hediffToApply>
     <exclusionTags>
-      <li>NanitesMemory</li>
+      <li>SkinPlugin</li>
     </exclusionTags>
     <researchPrerequisites>
       <li>GR_T3Upgrades</li>
     </researchPrerequisites>
     <requiredMaterials>
-      <GR_Nanites>100</GR_Nanites>
+      <GR_Nanites>20</GR_Nanites>
       <GR_Alloy>100</GR_Alloy>
-      <ComponentSpacer>5</ComponentSpacer>
     </requiredMaterials>
-    <workAmount>120</workAmount>
-    <uiOrder>120</uiOrder>
+    <workAmount>1200</workAmount>
+    <uiOrder>40</uiOrder>
   </SD.GrayRace.Defs.GRUpgradeDef>
 
-  <SD.GrayRace.Defs.GRUpgradeDef>
-    <defName>GR_Plugin_NanitesMemoryUltimate</defName>
-    <label>Ultimate nanites memory</label>
-    <description>As its name suggests, a storage unit for Zro. It is basically only seen in transport operations for large-scale construction. A plugin of this level seriously affects core processing power and mobility—enough that some Gray regard it as punishment.</description>
-    <!-- <iconPath>UI/Upgrades/CombatChip</iconPath> -->
-    <targetBodyPart>Nano_Torso</targetBodyPart>
-    <hediffToApply>GR_Hediff_NanitesMemoryUltimate</hediffToApply>
-    <exclusionTags>
-      <li>NanitesMemory</li>
-    </exclusionTags>
-    <researchPrerequisites>
-      <li>GR_T4Upgrades</li>
-    </researchPrerequisites>
-    <requiredMaterials>
-      <GR_Nanites>200</GR_Nanites>
-      <GR_Alloy>200</GR_Alloy>
-      <ComponentSpacer>10</ComponentSpacer>
-    </requiredMaterials>
-    <workAmount>120</workAmount>
-    <uiOrder>130</uiOrder>
-  </SD.GrayRace.Defs.GRUpgradeDef>
+  <!-- ================================== 腿部插件 ================================== -->
+
 
 </Defs>

@@ -19,7 +19,7 @@
     </statBases>
     <race>
       <baseBodySize>32</baseBodySize>
-      <baseHealthScale>48</baseHealthScale>
+      <baseHealthScale>666.66</baseHealthScale>
       <mechWeightClass>UltraHeavy</mechWeightClass>
     </race>
     <butcherProducts>

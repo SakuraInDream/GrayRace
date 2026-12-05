@@ -63,7 +63,7 @@
     </statBases>
     <race>
       <baseBodySize>1</baseBodySize>
-      <baseHealthScale>1.5</baseHealthScale>
+      <baseHealthScale>1.33</baseHealthScale>
       <mechWeightClass>Light</mechWeightClass>
     </race>
     <butcherProducts>

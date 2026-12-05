@@ -1,21 +1,27 @@
 ﻿<?xml version="1.0" encoding="UTF-8"?>
 <LanguageData>
-
+  
   <!-- EN: nanite grenade -->
   <GR_NanoGrenade.label>源质爆弹（待优化）</GR_NanoGrenade.label>
   <!-- EN: . -->
   <GR_NanoGrenade.description>TODO</GR_NanoGrenade.description>
-
+  <!-- EN: <color=#E6E64CFF>源质爆弹（待优化）</color>\n\n.\n\n释放时间: 1秒\n冷却时间: 5秒 -->
+  <GR_NanoGrenade.cachedTooltip>TODO</GR_NanoGrenade.cachedTooltip>
+  
   <!-- EN: Nanite Pull -->
   <GR_NanoLongjump.label>源质牵引（待优化）</GR_NanoLongjump.label>
   <!-- EN: . -->
   <GR_NanoLongjump.description>TODO</GR_NanoLongjump.description>
+  <!-- EN: <color=#E6E64CFF>源质牵引（待优化）</color>\n\n.\n\n冷却时间: 0秒 -->
+  <GR_NanoLongjump.cachedTooltip>TODO</GR_NanoLongjump.cachedTooltip>
   <!-- EN: jump -->
   <GR_NanoLongjump.verbProperties.label>TODO</GR_NanoLongjump.verbProperties.label>
-
+  
   <!-- EN: Ultimatum -->
   <GR_NanoSuperGrenade.label>最终通牒（待优化）</GR_NanoSuperGrenade.label>
   <!-- EN: . -->
   <GR_NanoSuperGrenade.description>TODO</GR_NanoSuperGrenade.description>
-
+  <!-- EN: <color=#E6E64CFF>最终通牒（待优化）</color>\n\n.\n\n冷却时间: 3小时 -->
+  <GR_NanoSuperGrenade.cachedTooltip>TODO</GR_NanoSuperGrenade.cachedTooltip>
+  
 </LanguageData>

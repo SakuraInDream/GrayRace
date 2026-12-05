@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LanguageData>
+
+  <GR_NaniteTransmuterTab>Nanite Transmuter</GR_NaniteTransmuterTab>
+  <GR_NaniteTransmuter_StorageTitle>Nanite Containment</GR_NaniteTransmuter_StorageTitle>
+  <GR_NaniteTransmuter_LoadAmount>Load Amt</GR_NaniteTransmuter_LoadAmount>
+  <GR_NaniteTransmuter_Load>Load</GR_NaniteTransmuter_Load>
+  <GR_NaniteTransmuter_AvailableOnMap>Map Available: {0}</GR_NaniteTransmuter_AvailableOnMap>
+  <GR_NaniteTransmuter_StoredOfMax>{0} / {1}</GR_NaniteTransmuter_StoredOfMax>
+  <GR_NaniteTransmuter_ProductList>Material Matrix</GR_NaniteTransmuter_ProductList>
+  <GR_NaniteTransmuter_CostPer100>Cost / 100</GR_NaniteTransmuter_CostPer100>
+  <GR_NaniteTransmuter_CostPer100Tip>Nanites consumed per 100 units: {0}</GR_NaniteTransmuter_CostPer100Tip>
+  <GR_NaniteTransmuter_Queue>Synthesis Queue</GR_NaniteTransmuter_Queue>
+  <GR_NaniteTransmuter_NoTask>Queue Empty</GR_NaniteTransmuter_NoTask>
+  <GR_NaniteTransmuter_ActiveTask>{0} × {1}</GR_NaniteTransmuter_ActiveTask>
+  <GR_NaniteTransmuter_Cost>Cost: {0}</GR_NaniteTransmuter_Cost>
+  <GR_NaniteTransmuter_Cancel>Cancel</GR_NaniteTransmuter_Cancel>
+  <GR_NaniteTransmuter_PreviewHint>Select target material from the matrix</GR_NaniteTransmuter_PreviewHint>
+  <GR_NaniteTransmuter_SelectedProduct>Target: {0}</GR_NaniteTransmuter_SelectedProduct>
+  <GR_NaniteTransmuter_Quantity>Batch Size (Min 100)</GR_NaniteTransmuter_Quantity>
+  <GR_NaniteTransmuter_StepHint>Shift ×10 / Ctrl ×100</GR_NaniteTransmuter_StepHint>
+  <GR_NaniteTransmuter_EstimatedCost>Required Nanites: {0}</GR_NaniteTransmuter_EstimatedCost>
+  <GR_NaniteTransmuter_EstimatedTime>Est. Duration: {0}</GR_NaniteTransmuter_EstimatedTime>
+  <GR_NaniteTransmuter_MachineStock>Containment Stock: {0}</GR_NaniteTransmuter_MachineStock>
+  <GR_NaniteTransmuter_AddToQueue>Initiate Synthesis</GR_NaniteTransmuter_AddToQueue>
+  <GR_NaniteTransmuter_None>None</GR_NaniteTransmuter_None>
+  <GR_NaniteTransmuter_NotEnoughNanites>Insufficient nanites in containment</GR_NaniteTransmuter_NotEnoughNanites>
+  <GR_NaniteTransmuter_InvalidAmount>Invalid amount</GR_NaniteTransmuter_InvalidAmount>
+  <GR_NaniteTransmuter_StorageFull>Containment storage is full</GR_NaniteTransmuter_StorageFull>
+  <GR_NaniteTransmuter_NoNanitesOnMap>No available nanites on map</GR_NaniteTransmuter_NoNanitesOnMap>
+  <GR_NaniteTransmuter_MinCount>Minimum batch size is 100</GR_NaniteTransmuter_MinCount>
+  <GR_NaniteTransmuter_NoProduct>No target material selected</GR_NaniteTransmuter_NoProduct>
+  <GR_NaniteTransmuter_DebugFillButton>Fill</GR_NaniteTransmuter_DebugFillButton>
+  <GR_NaniteTransmuter_DebugClearButton>Clear</GR_NaniteTransmuter_DebugClearButton>
+  <GR_NaniteTransmuter_DebugCompleteCurrentButton>Finish 1</GR_NaniteTransmuter_DebugCompleteCurrentButton>
+  <GR_NaniteTransmuter_DebugCompleteAllButton>Finish All</GR_NaniteTransmuter_DebugCompleteAllButton>
+  <GR_NaniteTransmuter_DebugFillTip>God mode: Fill internal nanite containment.</GR_NaniteTransmuter_DebugFillTip>
+  <GR_NaniteTransmuter_DebugClearTip>God mode: Clear internal nanite containment.</GR_NaniteTransmuter_DebugClearTip>
+  <GR_NaniteTransmuter_DebugCompleteCurrentTip>God mode: Complete the active synthesis task immediately.</GR_NaniteTransmuter_DebugCompleteCurrentTip>
+  <GR_NaniteTransmuter_DebugCompleteAllTip>God mode: Complete all queued synthesis tasks immediately.</GR_NaniteTransmuter_DebugCompleteAllTip>
+  <GR_NaniteTransmuter_LoadMax>Max</GR_NaniteTransmuter_LoadMax>
+  <GR_NaniteTransmuter_LoadMaxTip>Load as many available nanites from the map as containment allows.</GR_NaniteTransmuter_LoadMaxTip>
+  <GR_NaniteTransmuter_SearchPlaceholder>Filter material...</GR_NaniteTransmuter_SearchPlaceholder>
+  <GR_NaniteTransmuter_StatusActive>SYNTHESIZING</GR_NaniteTransmuter_StatusActive>
+  <GR_NaniteTransmuter_StatusStandby>STANDBY</GR_NaniteTransmuter_StatusStandby>
+  <GR_NaniteTransmuter_StatusNoPower>OFFLINE</GR_NaniteTransmuter_StatusNoPower>
+  <GR_NaniteTransmuter_StatusBroken>FAULT</GR_NaniteTransmuter_StatusBroken>
+  <GR_NaniteTransmuter_PhaseSwarm>01 // SWARM CONVERGENCE</GR_NaniteTransmuter_PhaseSwarm>
+  <GR_NaniteTransmuter_PhaseLattice>02 // LATTICE LOCK</GR_NaniteTransmuter_PhaseLattice>
+  <GR_NaniteTransmuter_PhaseMaterialize>03 // MATERIALIZATION</GR_NaniteTransmuter_PhaseMaterialize>
+  <GR_NaniteTransmuter_PhaseStabilized>04 // STABILIZED</GR_NaniteTransmuter_PhaseStabilized>
+  <GR_NaniteTransmuter_PhaseDissolve>00 // FIELD RESET</GR_NaniteTransmuter_PhaseDissolve>
+  <GR_NaniteTransmuter_LiveSynthesis>LIVE: {0}</GR_NaniteTransmuter_LiveSynthesis>
+
+</LanguageData>

@@ -1,46 +1,53 @@
 ﻿<?xml version="1.0" encoding="UTF-8"?>
 <LanguageData>
-  
+
   <!-- EN: make AI Persona Core -->
   <GR_Make_AICore.label>制作人格核心</GR_Make_AICore.label>
   <!-- EN: Make AI Persona Core. -->
   <GR_Make_AICore.description>制作一个人格核心。</GR_Make_AICore.description>
   <!-- EN: Making AI Persona Core. -->
   <GR_Make_AICore.jobString>正在制作人格核心。</GR_Make_AICore.jobString>
-  
+
   <!-- EN: make Fundamental Cube -->
   <GR_Make_FundamentalCube.label>制作基本立方</GR_Make_FundamentalCube.label>
   <!-- EN: Make Fundamental Cube. -->
   <GR_Make_FundamentalCube.description>制作基本立方。</GR_Make_FundamentalCube.description>
   <!-- EN: Making Fundamental Cube. -->
   <GR_Make_FundamentalCube.jobString>正在制作基本立方。</GR_Make_FundamentalCube.jobString>
-  
+
   <!-- EN: make Nanite Core -->
   <GR_Make_GrayCore.label>制作灰潮核心</GR_Make_GrayCore.label>
   <!-- EN: Make Nanite Core. -->
   <GR_Make_GrayCore.description>制作灰潮核心。</GR_Make_GrayCore.description>
   <!-- EN: Making Nanite Core. -->
   <GR_Make_GrayCore.jobString>正在制作灰潮核心。</GR_Make_GrayCore.jobString>
-  
+
   <!-- EN: make Imitation Nanite Core -->
   <GR_Make_GrayCorePoor.label>制作仿制灰潮核心</GR_Make_GrayCorePoor.label>
   <!-- EN: Make Imitation Nanite Core. -->
   <GR_Make_GrayCorePoor.description>制作仿制灰潮核心。</GR_Make_GrayCorePoor.description>
   <!-- EN: Making Imitation Nanite Core. -->
   <GR_Make_GrayCorePoor.jobString>正在制作仿制灰潮核心。</GR_Make_GrayCorePoor.jobString>
-  
+
+  <!-- EN: make luciferium -->
+  <GR_Make_Luciferium.label>制作魔鬼素</GR_Make_Luciferium.label>
+  <!-- EN: Make luciferium. -->
+  <GR_Make_Luciferium.description>制作魔鬼素。</GR_Make_Luciferium.description>
+  <!-- EN: Making luciferium. -->
+  <GR_Make_Luciferium.jobString>正在制作魔鬼素。</GR_Make_Luciferium.jobString>
+
   <!-- EN: make healer mech serum -->
   <GR_Make_MechSerumHealer.label>制造治愈机械液</GR_Make_MechSerumHealer.label>
   <!-- EN: Make healer mech serum. -->
   <GR_Make_MechSerumHealer.description>制造治愈机械液。</GR_Make_MechSerumHealer.description>
   <!-- EN: Making healer mech serum. -->
   <GR_Make_MechSerumHealer.jobString>正在制造治愈机械液。</GR_Make_MechSerumHealer.jobString>
-  
+
   <!-- EN: make resurrector mech serum -->
   <GR_Make_MechSerumResurrector.label>制造复活机械液</GR_Make_MechSerumResurrector.label>
   <!-- EN: Make resurrector mech serum. -->
   <GR_Make_MechSerumResurrector.description>制造复活机械液。</GR_Make_MechSerumResurrector.description>
   <!-- EN: Making resurrector mech serum. -->
   <GR_Make_MechSerumResurrector.jobString>正在制造复活机械液。</GR_Make_MechSerumResurrector.jobString>
-  
+
 </LanguageData>

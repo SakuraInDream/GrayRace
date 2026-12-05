@@ -1,43 +1,105 @@
 ﻿<?xml version="1.0" encoding="UTF-8"?>
 <LanguageData>
-  
-  <!-- UNUSED -->
+
+  <!-- EN: Nanite Transmuter -->
   <GR_NaniteTransmuterTab>纳米变形器</GR_NaniteTransmuterTab>
+  <!-- EN: Nanite Containment -->
   <GR_NaniteTransmuter_StorageTitle>灰潮源质存储</GR_NaniteTransmuter_StorageTitle>
+  <!-- EN: Load Amt -->
   <GR_NaniteTransmuter_LoadAmount>装填数量</GR_NaniteTransmuter_LoadAmount>
+  <!-- EN: Load -->
   <GR_NaniteTransmuter_Load>装填</GR_NaniteTransmuter_Load>
+  <!-- EN: Map Available: {0} -->
   <GR_NaniteTransmuter_AvailableOnMap>地图可用：{0}</GR_NaniteTransmuter_AvailableOnMap>
+  <!-- EN: {0} / {1} -->
   <GR_NaniteTransmuter_StoredOfMax>已存储 / 最大存储：{0} / {1}</GR_NaniteTransmuter_StoredOfMax>
+  <!-- EN: Material Matrix -->
   <GR_NaniteTransmuter_ProductList>产物列表</GR_NaniteTransmuter_ProductList>
+  <!-- EN: Cost / 100 -->
   <GR_NaniteTransmuter_CostPer100>成本/100个</GR_NaniteTransmuter_CostPer100>
+  <!-- EN: Nanites consumed per 100 units: {0} -->
   <GR_NaniteTransmuter_CostPer100Tip>每 100 个产物消耗的灰潮源质：{0}</GR_NaniteTransmuter_CostPer100Tip>
+  <!-- EN: Synthesis Queue -->
   <GR_NaniteTransmuter_Queue>任务队列</GR_NaniteTransmuter_Queue>
+  <!-- EN: Queue Empty -->
   <GR_NaniteTransmuter_NoTask>队列为空</GR_NaniteTransmuter_NoTask>
+  <!-- EN: {0} × {1} -->
   <GR_NaniteTransmuter_ActiveTask>当前任务：{0} × {1}</GR_NaniteTransmuter_ActiveTask>
+  <!-- EN: Cost: {0} -->
   <GR_NaniteTransmuter_Cost>耗材：{0}</GR_NaniteTransmuter_Cost>
+  <!-- EN: Cancel -->
   <GR_NaniteTransmuter_Cancel>取消</GR_NaniteTransmuter_Cancel>
+  <!-- EN: Select target material from the matrix -->
   <GR_NaniteTransmuter_PreviewHint>从左侧选择产物</GR_NaniteTransmuter_PreviewHint>
+  <!-- EN: Target: {0} -->
   <GR_NaniteTransmuter_SelectedProduct>目标产物：{0}</GR_NaniteTransmuter_SelectedProduct>
+  <!-- EN: Batch Size (Min 100) -->
   <GR_NaniteTransmuter_Quantity>制造数量（最小 100）</GR_NaniteTransmuter_Quantity>
+  <!-- EN: Shift ×10 / Ctrl ×100 -->
   <GR_NaniteTransmuter_StepHint>Shift ×10 / Ctrl ×100</GR_NaniteTransmuter_StepHint>
+  <!-- EN: Required Nanites: {0} -->
   <GR_NaniteTransmuter_EstimatedCost>预计耗材：{0}</GR_NaniteTransmuter_EstimatedCost>
+  <!-- EN: Est. Duration: {0} -->
   <GR_NaniteTransmuter_EstimatedTime>预计时间：{0}</GR_NaniteTransmuter_EstimatedTime>
+  <!-- EN: Containment Stock: {0} -->
   <GR_NaniteTransmuter_MachineStock>机器库存：{0}</GR_NaniteTransmuter_MachineStock>
+  <!-- EN: Initiate Synthesis -->
   <GR_NaniteTransmuter_AddToQueue>加入队列</GR_NaniteTransmuter_AddToQueue>
+  <!-- EN: None -->
   <GR_NaniteTransmuter_None>无</GR_NaniteTransmuter_None>
+  <!-- EN: Insufficient nanites in containment -->
   <GR_NaniteTransmuter_NotEnoughNanites>灰潮源质不足</GR_NaniteTransmuter_NotEnoughNanites>
+  <!-- EN: Invalid amount -->
   <GR_NaniteTransmuter_InvalidAmount>无效数量</GR_NaniteTransmuter_InvalidAmount>
+  <!-- EN: Containment storage is full -->
   <GR_NaniteTransmuter_StorageFull>机器存储已满</GR_NaniteTransmuter_StorageFull>
+  <!-- EN: No available nanites on map -->
   <GR_NaniteTransmuter_NoNanitesOnMap>地图上没有可装填的灰潮源质</GR_NaniteTransmuter_NoNanitesOnMap>
+  <!-- EN: Minimum batch size is 100 -->
   <GR_NaniteTransmuter_MinCount>制造数量至少为 100</GR_NaniteTransmuter_MinCount>
+  <!-- EN: No target material selected -->
   <GR_NaniteTransmuter_NoProduct>未选择产物</GR_NaniteTransmuter_NoProduct>
+  <!-- EN: Fill -->
   <GR_NaniteTransmuter_DebugFillButton>填满</GR_NaniteTransmuter_DebugFillButton>
+  <!-- EN: Clear -->
   <GR_NaniteTransmuter_DebugClearButton>清空</GR_NaniteTransmuter_DebugClearButton>
+  <!-- EN: Finish 1 -->
   <GR_NaniteTransmuter_DebugCompleteCurrentButton>完成当前</GR_NaniteTransmuter_DebugCompleteCurrentButton>
+  <!-- EN: Finish All -->
   <GR_NaniteTransmuter_DebugCompleteAllButton>完成全部</GR_NaniteTransmuter_DebugCompleteAllButton>
+  <!-- EN: God mode: Fill internal nanite containment. -->
   <GR_NaniteTransmuter_DebugFillTip>God mode：将机器内部灰潮源质填满。</GR_NaniteTransmuter_DebugFillTip>
+  <!-- EN: God mode: Clear internal nanite containment. -->
   <GR_NaniteTransmuter_DebugClearTip>God mode：清空机器内部灰潮源质。</GR_NaniteTransmuter_DebugClearTip>
+  <!-- EN: God mode: Complete the active synthesis task immediately. -->
   <GR_NaniteTransmuter_DebugCompleteCurrentTip>God mode：立即完成队首配方。</GR_NaniteTransmuter_DebugCompleteCurrentTip>
+  <!-- EN: God mode: Complete all queued synthesis tasks immediately. -->
   <GR_NaniteTransmuter_DebugCompleteAllTip>God mode：立即完成队列中的全部配方。</GR_NaniteTransmuter_DebugCompleteAllTip>
-  
+  <!-- EN: Max -->
+  <GR_NaniteTransmuter_LoadMax>最大</GR_NaniteTransmuter_LoadMax>
+  <!-- EN: Load as many available nanites from the map as containment allows. -->
+  <GR_NaniteTransmuter_LoadMaxTip>尽可能装填地图上的灰潮源质至存储上限。</GR_NaniteTransmuter_LoadMaxTip>
+  <!-- EN: Filter material... -->
+  <GR_NaniteTransmuter_SearchPlaceholder>筛选材料名称...</GR_NaniteTransmuter_SearchPlaceholder>
+  <!-- EN: SYNTHESIZING -->
+  <GR_NaniteTransmuter_StatusActive>聚合运行中</GR_NaniteTransmuter_StatusActive>
+  <!-- EN: STANDBY -->
+  <GR_NaniteTransmuter_StatusStandby>待机就绪</GR_NaniteTransmuter_StatusStandby>
+  <!-- EN: OFFLINE -->
+  <GR_NaniteTransmuter_StatusNoPower>电力离线</GR_NaniteTransmuter_StatusNoPower>
+  <!-- EN: FAULT -->
+  <GR_NaniteTransmuter_StatusBroken>设备故障</GR_NaniteTransmuter_StatusBroken>
+  <!-- EN: 01 // SWARM CONVERGENCE -->
+  <GR_NaniteTransmuter_PhaseSwarm>01 // 纳米蜂群汇聚</GR_NaniteTransmuter_PhaseSwarm>
+  <!-- EN: 02 // LATTICE LOCK -->
+  <GR_NaniteTransmuter_PhaseLattice>02 // 晶格结构锁定</GR_NaniteTransmuter_PhaseLattice>
+  <!-- EN: 03 // MATERIALIZATION -->
+  <GR_NaniteTransmuter_PhaseMaterialize>03 // 分子态物质化</GR_NaniteTransmuter_PhaseMaterialize>
+  <!-- EN: 04 // STABILIZED -->
+  <GR_NaniteTransmuter_PhaseStabilized>04 // 构型稳定输出</GR_NaniteTransmuter_PhaseStabilized>
+  <!-- EN: 00 // FIELD RESET -->
+  <GR_NaniteTransmuter_PhaseDissolve>00 // 场域重置</GR_NaniteTransmuter_PhaseDissolve>
+  <!-- EN: LIVE: {0} -->
+  <GR_NaniteTransmuter_LiveSynthesis>实时合成：{0}</GR_NaniteTransmuter_LiveSynthesis>
+
 </LanguageData>

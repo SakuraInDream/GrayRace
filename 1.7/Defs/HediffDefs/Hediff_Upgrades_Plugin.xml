@@ -228,6 +228,57 @@
     </stages>
   </HediffDef>
 
+  <!-- 机械师远程护盾 -->
+  <HediffDef>
+    <defName>GR_Hediff_RemoteShielder</defName>
+    <label>Remote Shielder</label>
+    <description>An implant which allows the mechanitor to place a personal defense shield on a mech. The mechanitor must continuously focus on the mech in order to maintain the shield. It can be used to save a mech at a critical moment.\n\nThis implant can be installed up to 3 times to increase its range and shield energy.</description>
+    <defaultLabelColor>(0.6, 0.6, 1.0)</defaultLabelColor>
+    <hediffClass>HediffWithComps</hediffClass>
+    <keepOnBodyPartRestoration>true</keepOnBodyPartRestoration>
+    <isBad>false</isBad>
+    <stages>
+      <li>
+        <statOffsets>
+            <MechRemoteShieldDistance>29.9</MechRemoteShieldDistance>
+            <MechRemoteShieldEnergy>350</MechRemoteShieldEnergy>
+          </statOffsets>
+      </li>
+    </stages>
+    <comps>
+        <li Class="HediffCompProperties_GiveAbility">
+          <abilityDefs>
+            <li>RemoteShield</li>
+          </abilityDefs>
+        </li>
+      </comps>
+  </HediffDef>
+
+  <!-- 机械师远程维修 -->
+  <HediffDef>
+    <defName>GR_Hediff_RemoteRepairer</defName>
+    <label>Remote Repairer</label>
+    <description>A mechlink upgrade which allows the mechanitor to repair mechs from a distance. The user links with the mechanoid and uses their own brain to psychically guide its self-repair mechanites.\n\nThis implant can be installed up to 3 times to increase its range.</description>
+    <defaultLabelColor>(0.6, 0.6, 1.0)</defaultLabelColor>
+    <hediffClass>HediffWithComps</hediffClass>
+    <keepOnBodyPartRestoration>true</keepOnBodyPartRestoration>
+    <isBad>false</isBad>
+    <stages>
+      <li>
+        <statOffsets>
+            <MechRemoteRepairDistance>29.9</MechRemoteRepairDistance>
+          </statOffsets>
+      </li>
+    </stages>
+    <comps>
+        <li Class="HediffCompProperties_GiveAbility">
+          <abilityDefs>
+            <li>RemoteRepair</li>
+          </abilityDefs>
+        </li>
+      </comps>
+  </HediffDef>
+
   <!-- ================================== 心脏插件 ================================== -->
 
   <!-- 效率增强器 -->
@@ -248,49 +299,6 @@
       </li>
     </stages>
   </HediffDef>
-
-  <!-- ================================== 手臂插件 ================================== -->
-
-  <!-- 精密芯片 -->
-  <HediffDef>
-    <defName>GR_Hediff_PrecisionChip</defName>
-    <label>Precision Chip</label>
-    <description>A precision manipulation chip implanted in the arm.</description>
-    <defaultLabelColor>(0.42, 0.64, 0.41)</defaultLabelColor>
-    <hediffClass>HediffWithComps</hediffClass>
-    <keepOnBodyPartRestoration>true</keepOnBodyPartRestoration>
-    <isBad>false</isBad>
-    <stages>
-      <li>
-        <statOffsets>
-          <GeneralLaborSpeed>0.2</GeneralLaborSpeed>
-        </statOffsets>
-      </li>
-    </stages>
-  </HediffDef>
-
-  <!-- ================================== 眼部插件 ================================== -->
-
-  <!-- 瞄准系统 -->
-  <HediffDef>
-    <defName>GR_Hediff_TargetingSystem</defName>
-    <label>Targeting System</label>
-    <description>A target analysis and identification component compatible with all kinds of equipment. It effectively prevents friendly fire while providing reliable vector prediction. Knightly Gray often give it to their partners as a gift.</description>
-    <defaultLabelColor>(0.23, 0.51, 0.96)</defaultLabelColor>
-    <hediffClass>HediffWithComps</hediffClass>
-    <keepOnBodyPartRestoration>true</keepOnBodyPartRestoration>
-    <isBad>false</isBad>
-    <stages>
-      <li>
-        <statOffsets>
-          <ShootingAccuracyFactor_Long>0.5</ShootingAccuracyFactor_Long>
-          <ShootingAccuracyFactor_Medium>0.3</ShootingAccuracyFactor_Medium>
-        </statOffsets>
-      </li>
-    </stages>
-  </HediffDef>
-
-  <!-- ================================== 躯干插件 ================================== -->
 
   <!--灰潮源质存储器-->
   <HediffDef>
@@ -362,4 +370,93 @@
       </li>
     </stages>
   </HediffDef>
+
+  <!-- ================================== 手臂插件 ================================== -->
+
+  <!-- 精密芯片 -->
+  <HediffDef>
+    <defName>GR_Hediff_PrecisionChip</defName>
+    <label>Precision Chip</label>
+    <description>A precision manipulation chip implanted in the arm.</description>
+    <defaultLabelColor>(0.42, 0.64, 0.41)</defaultLabelColor>
+    <hediffClass>HediffWithComps</hediffClass>
+    <keepOnBodyPartRestoration>true</keepOnBodyPartRestoration>
+    <isBad>false</isBad>
+    <stages>
+      <li>
+        <statOffsets>
+          <GeneralLaborSpeed>-0.25</GeneralLaborSpeed>
+        </statOffsets>
+      </li>
+    </stages>
+    <comps>
+      <li Class="SD.GrayRace.Hediffs.HediffCompProperties_ProductionQualityOffset">
+        <offset>1</offset>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- ================================== 眼部插件 ================================== -->
+
+  <!-- 瞄准系统 -->
+  <HediffDef>
+    <defName>GR_Hediff_TargetingSystem</defName>
+    <label>Targeting System</label>
+    <description>A target analysis and identification component compatible with all kinds of equipment. It effectively prevents friendly fire while providing reliable vector prediction. Knightly Gray often give it to their partners as a gift.</description>
+    <defaultLabelColor>(0.23, 0.51, 0.96)</defaultLabelColor>
+    <hediffClass>HediffWithComps</hediffClass>
+    <keepOnBodyPartRestoration>true</keepOnBodyPartRestoration>
+    <isBad>false</isBad>
+    <stages>
+      <li>
+        <statOffsets>
+          <ShootingAccuracyFactor_Long>0.5</ShootingAccuracyFactor_Long>
+          <ShootingAccuracyFactor_Medium>0.3</ShootingAccuracyFactor_Medium>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- ================================== 躯干插件 ================================== -->
+
+  <!-- 硬化表皮 -->
+  <HediffDef>
+    <defName>GR_Hediff_HardenedSkin</defName>
+    <label>Hardened Skin</label>
+    <description>A skin hardening plugin that increases the Gray's natural armor.</description>
+    <defaultLabelColor>(0.6, 0.6, 0.6)</defaultLabelColor>
+    <hediffClass>HediffWithComps</hediffClass>
+    <keepOnBodyPartRestoration>true</keepOnBodyPartRestoration>
+    <isBad>false</isBad>
+    <stages>
+      <li>
+        <statOffsets>
+          <ArmorRating_Sharp>0.2</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.5</ArmorRating_Blunt>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- 合金外壳 -->
+  <HediffDef>
+    <defName>GR_Hediff_AlloySkin</defName>
+    <label>Alloy Skin</label>
+    <description>A skin hardening plugin that increases the Gray's natural armor.</description>
+    <defaultLabelColor>(0.6, 0.6, 0.6)</defaultLabelColor>
+    <hediffClass>HediffWithComps</hediffClass>
+    <keepOnBodyPartRestoration>true</keepOnBodyPartRestoration>
+    <isBad>false</isBad>
+    <stages>
+      <li>
+        <statOffsets>
+          <ArmorRating_Sharp>0.8</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.8</ArmorRating_Blunt>
+          <ArmorRating_Heat>1</ArmorRating_Heat>
+          <MoveSpeed>-1</MoveSpeed>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
 </Defs>

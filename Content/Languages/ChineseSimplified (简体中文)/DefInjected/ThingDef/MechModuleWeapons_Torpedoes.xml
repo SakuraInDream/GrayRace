@@ -1,21 +1,21 @@
 ﻿<?xml version="1.0" encoding="UTF-8"?>
 <LanguageData>
-
+  
   <!-- EN: Proton Torpedoes -->
   <Bullet_GR_EnergyTorpedoes1_G.label>质子鱼雷</Bullet_GR_EnergyTorpedoes1_G.label>
-
+  
   <!-- EN: Neutron Torpedoes -->
   <Bullet_GR_EnergyTorpedoes2_G.label>中子鱼雷</Bullet_GR_EnergyTorpedoes2_G.label>
-
+  
   <!-- EN: Space Torpedoes -->
   <Bullet_GR_Torpedoes1_G.label>太空鱼雷</Bullet_GR_Torpedoes1_G.label>
-
+  
   <!-- EN: Armored Torpedoes -->
   <Bullet_GR_Torpedoes2_G.label>装甲鱼雷</Bullet_GR_Torpedoes2_G.label>
-
+  
   <!-- EN: Devastator Torpedoes -->
   <Bullet_GR_Torpedoes3_G.label>毁灭者鱼雷</Bullet_GR_Torpedoes3_G.label>
-
+  
   <!-- EN: Proton Launchers -->
   <GR_MechWeapon_EnergyTorpedoes1_G.label>质子发射器</GR_MechWeapon_EnergyTorpedoes1_G.label>
   <!-- EN: A medium weapon that launches multiple small missiles in a single salvo. -->
@@ -24,7 +24,7 @@
   <GR_MechWeapon_EnergyTorpedoes1_G.tools.barrel.label>TODO</GR_MechWeapon_EnergyTorpedoes1_G.tools.barrel.label>
   <!-- EN: Proton Launchers -->
   <GR_MechWeapon_EnergyTorpedoes1_G.verbs.Verb_Shoot.label>TODO</GR_MechWeapon_EnergyTorpedoes1_G.verbs.Verb_Shoot.label>
-
+  
   <!-- EN: Neutron Launchers -->
   <GR_MechWeapon_EnergyTorpedoes2_G.label>中子发射器</GR_MechWeapon_EnergyTorpedoes2_G.label>
   <!-- EN: A medium weapon that launches multiple small missiles in a single salvo. -->
@@ -33,7 +33,7 @@
   <GR_MechWeapon_EnergyTorpedoes2_G.tools.barrel.label>TODO</GR_MechWeapon_EnergyTorpedoes2_G.tools.barrel.label>
   <!-- EN: Neutron Launchers -->
   <GR_MechWeapon_EnergyTorpedoes2_G.verbs.Verb_Shoot.label>TODO</GR_MechWeapon_EnergyTorpedoes2_G.verbs.Verb_Shoot.label>
-
+  
   <!-- EN: Space Torpedoes -->
   <GR_MechWeapon_Torpedoes1_G.label>太空鱼雷</GR_MechWeapon_Torpedoes1_G.label>
   <!-- EN: A medium weapon that launches multiple small missiles in a single salvo. -->
@@ -42,7 +42,7 @@
   <GR_MechWeapon_Torpedoes1_G.tools.barrel.label>TODO</GR_MechWeapon_Torpedoes1_G.tools.barrel.label>
   <!-- EN: Space Torpedoes -->
   <GR_MechWeapon_Torpedoes1_G.verbs.Verb_Shoot.label>TODO</GR_MechWeapon_Torpedoes1_G.verbs.Verb_Shoot.label>
-
+  
   <!-- EN: Armored Torpedoes -->
   <GR_MechWeapon_Torpedoes2_G.label>装甲鱼雷</GR_MechWeapon_Torpedoes2_G.label>
   <!-- EN: A medium weapon that launches multiple small missiles in a single salvo. -->
@@ -51,7 +51,7 @@
   <GR_MechWeapon_Torpedoes2_G.tools.barrel.label>TODO</GR_MechWeapon_Torpedoes2_G.tools.barrel.label>
   <!-- EN: Armored Torpedoes -->
   <GR_MechWeapon_Torpedoes2_G.verbs.Verb_Shoot.label>TODO</GR_MechWeapon_Torpedoes2_G.verbs.Verb_Shoot.label>
-
+  
   <!-- EN: Devastator Torpedoes -->
   <GR_MechWeapon_Torpedoes3_G.label>毁灭者鱼雷</GR_MechWeapon_Torpedoes3_G.label>
   <!-- EN: A medium weapon that launches multiple small missiles in a single salvo. -->
@@ -60,5 +60,5 @@
   <GR_MechWeapon_Torpedoes3_G.tools.barrel.label>TODO</GR_MechWeapon_Torpedoes3_G.tools.barrel.label>
   <!-- EN: Devastator Torpedoes -->
   <GR_MechWeapon_Torpedoes3_G.verbs.Verb_Shoot.label>TODO</GR_MechWeapon_Torpedoes3_G.verbs.Verb_Shoot.label>
-
+  
 </LanguageData>

@@ -3,24 +3,23 @@ using System.Collections.Generic;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using Verse.Sound;
 
 namespace SD.GrayRace.ITabs;
 
-
-// 此处代码托管 AI 生成
 public abstract class BasePageITab
 {
     public abstract string PageLabel { get; }
     protected Pawn pawn;
     protected Vector2 scrollPosition = Vector2.zero;
 
-    public const float LeftPanelWidth = 200f;
+    public const float LeftPanelWidth = 224f;
     public const float Margin = 10f;
-    public const float RowHeight = 30f;
+    public const float RowHeight = 34f;
 
     public virtual void Initialize(Pawn vPawn)
     {
-        this.pawn = vPawn;
+        pawn = vPawn;
         OnPawnChanged();
     }
 
@@ -28,6 +27,13 @@ public abstract class BasePageITab
     /// 重置页面数据，在切换角色时调用
     /// </summary>
     public abstract void OnPawnChanged();
+
+    /// <summary>
+    /// 绘制顶部栏右侧页面专属遥测徽章
+    /// </summary>
+    public virtual void DrawTopTelemetry(Rect rect)
+    {
+    }
 
     /// <summary>
     /// 绘制左侧部位列表
@@ -45,44 +51,107 @@ public abstract class BasePageITab
     public abstract string GetPageTitle();
 
     /// <summary>
-    /// 绘制通用的部位列表UI
+    /// 绘制铁灰 × 科技蓝科幻风格的左侧身体部位列表
     /// </summary>
-    protected void DrawPartListGeneric(Rect rect, List<BodyPartRecord> parts, BodyPartRecord selectedPart, Action<BodyPartRecord> onSelectPart, Func<BodyPartRecord, string> getLabel, Func<BodyPartRecord, Color> getLabelColor)
+    protected void DrawSciFiPartList(
+        Rect rect,
+        string headerTitle,
+        List<BodyPartRecord> parts,
+        BodyPartRecord selectedPart,
+        Action<BodyPartRecord> onSelectPart,
+        Action<Rect, BodyPartRecord, bool> drawRowContent)
     {
-        Widgets.DrawMenuSection(rect);
+        NaniteConsoleUI.DrawSciFiPanel(rect, NaniteConsoleUI.TechBlue);
+        Rect headerRect = NaniteConsoleUI.DrawPanelHeader(
+            rect,
+            headerTitle,
+            countBadgeText: parts.Count.ToString(),
+            countBadgeColor: parts.Count > 0 ? NaniteConsoleUI.TechBlue : NaniteConsoleUI.IronBorder);
 
-        Rect viewRect = new Rect(0, 0, rect.width - 16f, parts.Count * RowHeight);
-        Widgets.BeginScrollView(rect, ref scrollPosition, viewRect);
+        Rect scrollOuter = new Rect(rect.x + 6f, headerRect.yMax + 8f, rect.width - 12f, rect.yMax - headerRect.yMax - 14f);
+        if (parts.Count == 0)
+        {
+            Rect emptyRect = new Rect(scrollOuter.x, scrollOuter.y, scrollOuter.width, 64f);
+            Widgets.DrawBoxSolidWithOutline(emptyRect, NaniteConsoleUI.SlotDark, NaniteConsoleUI.IronBorderSoft, 1);
+            Text.Font = GameFont.Small;
+            Text.Anchor = TextAnchor.MiddleCenter;
+            GUI.color = NaniteConsoleUI.TextMuted;
+            Widgets.Label(emptyRect, "无可用部位");
+            GUI.color = Color.white;
+            Text.Anchor = TextAnchor.UpperLeft;
+            return;
+        }
+
+        float totalHeight = parts.Count * (RowHeight + 2f);
+        float viewWidth = totalHeight > scrollOuter.height ? scrollOuter.width - 16f : scrollOuter.width;
+        Rect viewRect = new Rect(0f, 0f, viewWidth, totalHeight);
+        Widgets.BeginScrollView(scrollOuter, ref scrollPosition, viewRect);
 
         float y = 0f;
-        foreach (var part in parts)
+        for (int i = 0; i < parts.Count; i++)
         {
-            Rect rowRect = new Rect(0, y, viewRect.width, RowHeight - 2f);
+            BodyPartRecord part = parts[i];
+            Rect rowRect = new Rect(0f, y, viewWidth, RowHeight);
+            bool selected = selectedPart == part;
+            bool hovered = Mouse.IsOver(rowRect);
 
-            if (selectedPart == part) Widgets.DrawHighlightSelected(rowRect);
-            else if (Mouse.IsOver(rowRect)) Widgets.DrawHighlight(rowRect);
+            Color fill = selected
+                ? new Color(NaniteConsoleUI.TechBlue.r, NaniteConsoleUI.TechBlue.g, NaniteConsoleUI.TechBlue.b, 0.16f)
+                : (hovered
+                    ? new Color(NaniteConsoleUI.TechBlue.r, NaniteConsoleUI.TechBlue.g, NaniteConsoleUI.TechBlue.b, 0.08f)
+                    : (i % 2 == 0 ? NaniteConsoleUI.SlotDark : new Color(0.08f, 0.11f, 0.14f, 0.92f)));
+            Color outline = selected
+                ? NaniteConsoleUI.TechBlue
+                : (hovered
+                    ? new Color(NaniteConsoleUI.TechBlue.r, NaniteConsoleUI.TechBlue.g, NaniteConsoleUI.TechBlue.b, 0.55f)
+                    : new Color(NaniteConsoleUI.IronBorderSoft.r, NaniteConsoleUI.IronBorderSoft.g, NaniteConsoleUI.IronBorderSoft.b, 0.35f));
+
+            Widgets.DrawBoxSolidWithOutline(rowRect, fill, outline, 1);
+            if (selected)
+            {
+                Widgets.DrawBoxSolid(new Rect(rowRect.x + 1f, rowRect.y + 1f, 3f, rowRect.height - 2f), NaniteConsoleUI.NaniteCyan);
+            }
+
+            drawRowContent?.Invoke(rowRect, part, selected);
 
             if (Widgets.ButtonInvisible(rowRect))
             {
                 onSelectPart?.Invoke(part);
+                SoundDefOf.Click.PlayOneShotOnCamera();
             }
 
-            string label = getLabel?.Invoke(part) ?? part.LabelCap;
-            Color labelColor = getLabelColor?.Invoke(part) ?? Color.white;
-
-            Rect textRect = rowRect;
-            textRect.xMin += 5f;
-
-            GUI.color = labelColor;
-            Text.Anchor = TextAnchor.MiddleLeft;
-            Widgets.Label(textRect, label);
-            Text.Anchor = TextAnchor.UpperLeft;
-            GUI.color = Color.white;
-
-            y += RowHeight;
+            y += RowHeight + 2f;
         }
 
         Widgets.EndScrollView();
+    }
+
+    /// <summary>
+    /// 绘制通用的部位列表UI（兼容子类调用）
+    /// </summary>
+    protected void DrawPartListGeneric(Rect rect, List<BodyPartRecord> parts, BodyPartRecord selectedPart, Action<BodyPartRecord> onSelectPart, Func<BodyPartRecord, string> getLabel, Func<BodyPartRecord, Color> getLabelColor)
+    {
+        DrawSciFiPartList(
+            rect,
+            GetPageTitle(),
+            parts,
+            selectedPart,
+            onSelectPart,
+            (rowRect, part, _) =>
+            {
+                string label = getLabel?.Invoke(part) ?? part.LabelCap;
+                Color labelColor = getLabelColor?.Invoke(part) ?? NaniteConsoleUI.TextPrimary;
+
+                Rect textRect = new Rect(rowRect.x + 8f, rowRect.y, rowRect.width - 14f, rowRect.height);
+                GUI.color = labelColor;
+                Text.Font = GameFont.Small;
+                Text.Anchor = TextAnchor.MiddleLeft;
+                Text.WordWrap = false;
+                Widgets.Label(textRect, label.Truncate(textRect.width));
+                Text.WordWrap = true;
+                Text.Anchor = TextAnchor.UpperLeft;
+                GUI.color = Color.white;
+            });
     }
 
     /// <summary>
@@ -108,13 +177,9 @@ public abstract class BasePageITab
     /// </summary>
     private bool IsPartDisplayable(BodyPartRecord part)
     {
-        // 排除手指
         if (part.def.tags.Contains(BodyPartTagDefOf.ManipulationLimbDigit)) return false;
-        // 脚趾
         if (part.def.tags.Contains(BodyPartTagDefOf.MovingLimbDigit)) return false;
-        // 肋骨
         if (part.def.defName.ToLower().Contains("rib")) return false;
-        // 锁骨
         if (part.def.defName.ToLower().Contains("clavicle")) return false;
 
         return true;

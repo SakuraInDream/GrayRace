@@ -757,7 +757,7 @@
       </wornGraphicData>
       <drawData>
         <dataNorth>
-          <layer>150</layer>
+          <layer>300</layer>
           <offset>(0, 0, -0.35)</offset>
         </dataNorth>
         <dataSouth>

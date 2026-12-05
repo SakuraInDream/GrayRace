@@ -13,10 +13,6 @@
     </butcherProducts>
     <statBases>
     </statBases>
-    <inspectorTabs>
-      <!-- 超频/升级面板 -->
-      <li>SD.GrayRace.ITabs.ITab_GrayRaceUpgrade</li>
-    </inspectorTabs>
   </ThingDef>
 
   <AlienRace.ThingDef_AlienRace ParentName="Gray_PawnBase">
@@ -251,7 +247,7 @@
                   <layerOffset>-0.274</layerOffset>
                 </south>
                 <north>
-                  <layerOffset>-0.271</layerOffset>
+                  <layerOffset>-0.265</layerOffset>
                 </north>
                 <east>
                   <layerOffset>-0.274</layerOffset>

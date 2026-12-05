@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
 using SD.GrayRace.Defs;
+using SD.GrayRace.ITabs;
 using SD.GrayRace.Utilities;
 using UnityEngine;
 using Verse;
@@ -25,6 +26,26 @@ public class UpgradeModule : GrayModuleBase
     private static Dictionary<HediffDef, GRUpgradeDef> _hediffToUpgrade;
 
     public bool HasPendingPluginInstall => !_pendingPluginUpgradeDefName.NullOrEmpty() && _pendingPluginPartIndex >= 0;
+
+    public override IEnumerable<Gizmo> CompGetGizmosExtra()
+    {
+        if (pawn == null || !pawn.IsGrayRace() || pawn.Dead || !pawn.IsPlayerControlled)
+        {
+            yield break;
+        }
+
+        Texture2D icon = ContentFinder<Texture2D>.Get("Icon/Ability/Ability_SuperFix", false)
+            ?? GrayRaceDefOf.GR_Nanites?.uiIcon
+            ?? BaseContent.BadTex;
+
+        yield return new Command_Action
+        {
+            defaultLabel = "机体终端",
+            defaultDesc = "打开灰裔超频与纳米改造终端窗口（含健康状态与属性对比）。重复点击可关闭窗口。",
+            icon = icon,
+            action = () => Window_GrayUpgrade.ToggleFor(pawn)
+        };
+    }
 
     private static void EnsureCache()
     {
