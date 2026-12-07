@@ -793,6 +793,7 @@
         <minPulseDamage>400</minPulseDamage>
         <maxPulseDamage>800</maxPulseDamage>
         <armorPenetration>1</armorPenetration>
+        <splashDamageFactor>0.5</splashDamageFactor>
         <damageRampCurve>
           <points>
             <li>(0, 0)</li>
@@ -850,6 +851,7 @@
         <minPulseDamage>800</minPulseDamage>
         <maxPulseDamage>1600</maxPulseDamage>
         <armorPenetration>1</armorPenetration>
+        <splashDamageFactor>0.5</splashDamageFactor>
         <damageRampCurve>
           <points>
             <li>(0, 0)</li>

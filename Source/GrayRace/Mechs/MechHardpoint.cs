@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using RimWorld;
 using SD.GrayRace.Defs;
+using SD.GrayRace.Verbs;
 using UnityEngine;
 using Verse;
 
@@ -61,6 +62,9 @@ public class MechHardpoint
 
     public bool IsActivelyEngaging => state == State.WarmingUp || state == State.Firing;
     public bool IsBursting => burstShotsLeft > 0;
+
+    /// <summary>供直伤 verb 计算当前脉冲序号：ShotsPerBurst - BurstShotsLeft。</summary>
+    public int BurstShotsLeft => burstShotsLeft;
     public bool IsAiming => currentTarget.IsValid && state != State.Idle;
     public bool WarmingUp => state == State.WarmingUp && warmupTicksLeft > 0;
     public bool IsFullyDeployed => deploymentProgress >= 1f;
@@ -284,6 +288,11 @@ public class MechHardpoint
     {
         CancelBurst();
         Verb verb = AttackVerb;
+        if (verb is IHardpointDirectCastVerb directVerb)
+        {
+            directVerb.FinishDirectCast();
+        }
+
         cooldownTicksLeft = verb?.verbProps != null
             ? verb.verbProps.AdjustedCooldownTicks(verb, caster as Pawn)
             : 0;

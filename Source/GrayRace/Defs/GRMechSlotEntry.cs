@@ -33,8 +33,7 @@ public class GRMechSlotEntry
 
     public bool TryGetHardpointAnchorConfigError(string owner, out string error)
     {
-        bool isHardpointWeapon = componentType == GRMechSlotComponentType.Weapon
-            && weaponMountMode == GRMechWeaponMountMode.Hardpoint;
+        bool isHardpointWeapon = componentType == GRMechSlotComponentType.Weapon && weaponMountMode == GRMechWeaponMountMode.Hardpoint;
         if (isHardpointWeapon && !hardpointAnchor.HasValue)
         {
             error = owner + " slot " + key + " is a Hardpoint weapon but has no hardpointAnchor.";

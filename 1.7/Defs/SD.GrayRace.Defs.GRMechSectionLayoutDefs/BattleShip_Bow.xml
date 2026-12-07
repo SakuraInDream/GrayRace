@@ -123,7 +123,8 @@
       <li>
         <key>EXTRA_LARGE_01</key>
         <slotDef>GR_MechSlot_ExtraLarge</slotDef>
-        <weaponMountMode>PrimaryEquipment</weaponMountMode>
+        <!-- <weaponMountMode>PrimaryEquipment</weaponMountMode> -->
+         <hardpointAnchor>(-0.75,1.25)</hardpointAnchor>
         <uiOrder>0</uiOrder>
       </li>
     </slots>

@@ -8,16 +8,18 @@ using Verse.Sound;
 
 namespace SD.GrayRace.Verbs;
 
-public class Verb_GrayTitanLance : Verb
+public class Verb_GrayTitanLance : Verb, IHardpointDirectCastVerb
 {
     private MoteDualAttached beamMote;
     private Sustainer beamSustainer;
     private TitanLanceExtension extension;
+    private Vector3 beamSourceOffset;
+
+    private readonly HashSet<Thing> splashHitThings = new HashSet<Thing>();
 
     protected override int ShotsPerBurst => BurstShotCount;
 
-    private TitanLanceExtension Extension
-        => extension ??= EquipmentSource?.def.GetModExtension<TitanLanceExtension>();
+    private TitanLanceExtension Extension => extension ??= EquipmentSource?.def.GetModExtension<TitanLanceExtension>();
 
     public override float? AimAngleOverride
     {
@@ -110,14 +112,23 @@ public class Verb_GrayTitanLance : Verb
 
     protected override bool TryCastShot()
     {
+        return currentTarget.HasThing
+            && CanContinueBeam()
+            && CastPulse(currentTarget.Thing, currentTarget.Cell, ShotsPerBurst - burstShotsLeft);
+    }
+
+    /// <summary>
+    /// 单发直伤。伤害公式与溅射只依赖显式传入的目标/脉冲序号，不读 currentTarget 或 burstShotsLeft，
+    /// 供主武器链路与 Hardpoint 炮塔链路共用。射程/视线由各自链路在调用前判定。
+    /// </summary>
+    private bool CastPulse(Thing target, IntVec3 targetCell, int pulseIndex)
+    {
         TitanLanceExtension settings = Extension;
-        if (settings == null || !CanContinueBeam())
+        if (settings == null || caster == null || target == null || target.Destroyed)
         {
             return false;
         }
 
-        Thing target = currentTarget.Thing;
-        int pulseIndex = ShotsPerBurst - burstShotsLeft;
         float progress = ShotsPerBurst > 1 ? (float)pulseIndex / (ShotsPerBurst - 1) : 1f;
         float ramp = Mathf.Clamp01(settings.damageRampCurve.Evaluate(progress));
         float pulseDamage = Mathf.Lerp(settings.minPulseDamage, settings.maxPulseDamage, ramp);
@@ -125,7 +136,7 @@ public class Verb_GrayTitanLance : Verb
         float distanceFactor = settings.distanceDamageFactorCurve.Evaluate(distance);
         float weaponDamageFactor = EquipmentSource?.GetStatValue(StatDefOf.RangedWeapon_DamageMultiplier) ?? 1f;
         float amount = pulseDamage * distanceFactor * weaponDamageFactor;
-        float angle = (currentTarget.Cell - caster.Position).AngleFlat;
+        float angle = (targetCell - caster.Position).AngleFlat;
 
         DamageInfo damageInfo = new(
             verbProps.beamDamageDef,
@@ -140,7 +151,115 @@ public class Verb_GrayTitanLance : Verb
 
         lastShotTick = Find.TickManager.TicksGame;
         target.TakeDamage(damageInfo);
+        ApplySplash(target, amount, angle);
         return true;
+    }
+
+
+    public void PrepareDirectCast(LocalTargetInfo target, Vector3 muzzlePosition)
+    {
+        EndEffects();
+        beamSourceOffset = caster == null ? Vector3.zero : (muzzlePosition - caster.DrawPos).Yto0();
+        if (!target.HasThing)
+        {
+            currentTarget = LocalTargetInfo.Invalid;
+            return;
+        }
+
+        currentTarget = target;
+        EnsureEffects();
+        UpdateEffects();
+    }
+
+    public bool TryCastDirectShot(LocalTargetInfo target, int pulseIndex)
+    {
+        if (!target.HasThing || caster == null)
+        {
+            return false;
+        }
+
+        return CastPulse(target.Thing, target.Cell, pulseIndex);
+    }
+
+    public void TickDirectCastEffects(Vector3 muzzlePosition)
+    {
+        // 浮游炮会随 pawn 移动/巡游，每 tick 刷新偏移，光束起点始终贴着炮口。
+        beamSourceOffset = caster == null ? Vector3.zero : (muzzlePosition - caster.DrawPos).Yto0();
+        EnsureEffects();
+        UpdateEffects();
+    }
+
+    public void FinishDirectCast()
+    {
+        EndEffects();
+        beamSourceOffset = Vector3.zero;
+        currentTarget = LocalTargetInfo.Invalid;
+    }
+
+    private void ApplySplash(Thing primaryTarget, float primaryAmount, float angle)
+    {
+        if (Extension == null) return;
+
+        TitanLanceExtension settings = Extension;
+
+        int radius = settings?.splashRadius ?? 0;
+        float factor = settings?.splashDamageFactor ?? 0f;
+        if (radius <= 0 || factor <= 0f || caster?.Map == null)
+        {
+            return;
+        }
+
+        Map map = caster.Map;
+        CellRect occupied = primaryTarget.OccupiedRect();
+        CellRect blast = occupied.ExpandedBy(radius);
+        float splashAmount = primaryAmount * factor;
+
+        splashHitThings.Clear();
+
+        for (int z = blast.minZ; z <= blast.maxZ; z++)
+        {
+            for (int x = blast.minX; x <= blast.maxX; x++)
+            {
+                IntVec3 cell = new IntVec3(x, 0, z);
+                if (occupied.Contains(cell) || !cell.InBounds(map))
+                {
+                    continue;
+                }
+
+                List<Thing> things = cell.GetThingList(map);
+                for (int j = things.Count - 1; j >= 0; j--)
+                {
+                    Thing thing = things[j];
+                    if (thing == null || thing == primaryTarget || thing.Destroyed || !thing.Spawned)
+                    {
+                        continue;
+                    }
+
+                    if (thing is not Pawn && thing.def.category != ThingCategory.Building)
+                    {
+                        continue;
+                    }
+
+                    // 同一目标只吃一次溅射
+                    if (!splashHitThings.Add(thing))
+                    {
+                        continue;
+                    }
+
+                    DamageInfo splashInfo = new(
+                        verbProps.beamDamageDef,
+                        splashAmount,
+                        settings.armorPenetration,
+                        angle,
+                        caster,
+                        null,
+                        EquipmentSource?.def,
+                        DamageInfo.SourceCategory.ThingOrUnknown,
+                        thing);
+                    thing.TakeDamage(splashInfo);
+                }
+            }
+        }
     }
 
     public override void Reset()
@@ -209,7 +328,9 @@ public class Verb_GrayTitanLance : Verb
             beamMote = MoteMaker.MakeInteractionOverlay(
                 verbProps.beamMoteDef,
                 new TargetInfo(caster),
-                new TargetInfo(currentTarget.Thing));
+                new TargetInfo(currentTarget.Thing),
+                beamSourceOffset,
+                Vector3.zero);
             beamMote.Maintain();
         }
 
@@ -227,7 +348,7 @@ public class Verb_GrayTitanLance : Verb
             beamMote.UpdateTargets(
                 new TargetInfo(caster),
                 new TargetInfo(currentTarget.Thing),
-                Vector3.zero,
+                beamSourceOffset,
                 Vector3.zero);
             beamMote.Maintain();
         }

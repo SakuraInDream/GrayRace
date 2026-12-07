@@ -10,6 +10,8 @@ public class TitanLanceExtension : DefModExtension
     public float minPulseDamage;
     public float maxPulseDamage;
     public float armorPenetration;
+    public int splashRadius = 1;
+    public float splashDamageFactor = 0.5f;
     public SimpleCurve damageRampCurve;
     public SimpleCurve distanceDamageFactorCurve;
 
@@ -35,6 +37,16 @@ public class TitanLanceExtension : DefModExtension
         if (!Mathf.Approximately(armorPenetration, 1f))
         {
             yield return "Titan lance armorPenetration must be exactly 1.";
+        }
+
+        if (splashRadius < 0)
+        {
+            yield return "Titan lance splashRadius must not be negative.";
+        }
+
+        if (splashDamageFactor < 0f || splashDamageFactor > 1f)
+        {
+            yield return "Titan lance splashDamageFactor must stay between 0 and 1.";
         }
 
         foreach (string error in ValidateDamageRampCurve())

@@ -17,7 +17,8 @@
       <li>
         <key>TITANIC_01</key>
         <slotDef>GR_MechSlot_Titanic</slotDef>
-        <weaponMountMode>PrimaryEquipment</weaponMountMode>
+        <!-- <weaponMountMode>PrimaryEquipment</weaponMountMode> -->
+         <hardpointAnchor>(0,2.5)</hardpointAnchor>
         <uiOrder>0</uiOrder>
       </li>
       <li>

@@ -4,6 +4,7 @@ using RimWorld;
 using SD.GrayRace.Defs;
 using SD.GrayRace.Dialogs;
 using SD.GrayRace.Mechs;
+using SD.GrayRace.Verbs;
 using UnityEngine;
 using Verse;
 using Verse.AI;
@@ -203,6 +204,12 @@ public class CompMultiTurretGun : ThingComp
                     {
                         hp.NotifyCastComplete();
                         break;
+                    }
+
+                    if (verb is IHardpointDirectCastVerb directVerb
+                        && TryGetHardpointDrawPos(p.DrawPos, p, hp, out Vector3 beamOrigin))
+                    {
+                        directVerb.TickDirectCastEffects(beamOrigin);
                     }
 
                     if (!hp.TickBurst())
@@ -645,7 +652,30 @@ public class CompMultiTurretGun : ThingComp
         ThingDef projectileDef = hp.module?.ProjectileDef;
         if (projectileDef == null)
         {
-            return false;
+            // 无投射物的 beam/direct-damage 武器：委托给 verb 自己的施放逻辑。
+            // 脉冲序号用 verb 的满发数减去硬点剩余发数推导，与主武器链路的 ramp 对齐。
+            if (verb is not IHardpointDirectCastVerb directVerb)
+            {
+                return false;
+            }
+
+            if (!hp.IsBursting)
+            {
+                return false;
+            }
+
+            int pulseIndex = Mathf.Max(0, verb.BurstShotCount - hp.BurstShotsLeft);
+            if (pulseIndex == 0)
+            {
+                if (!TryGetHardpointDrawPos(pawn.DrawPos, pawn, hp, out Vector3 beamOrigin))
+                {
+                    return false;
+                }
+
+                directVerb.PrepareDirectCast(target, beamOrigin);
+            }
+
+            return directVerb.TryCastDirectShot(target, pulseIndex);
         }
 
         if (!TryGetHardpointDrawPos(pawn.DrawPos, pawn, hp, out Vector3 origin))
