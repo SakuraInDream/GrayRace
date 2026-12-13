@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+	<ThingCategoryDef>
+		<defName>AmmoGrendeRail</defName>
+		<label>Rail Grenade</label>
+		<parent>AmmoAdvanced</parent>
+		<iconPath>UI/Icons/ThingCategories/CaliberRailgunRifle</iconPath>
+	</ThingCategoryDef>
+
+	<!-- ==================== AmmoSet ========================== -->
+
+	<CombatExtended.AmmoSetDef>
+		<defName>AmmoSet_GrendeRail</defName>
+		<label>Rail Grenade</label>
+		<ammoTypes>
+			<Ammo_GR_RailGrenade_HE>Bullet_GR_RailGrenade_HE</Ammo_GR_RailGrenade_HE>
+			<Ammo_GR_RailGrenade_HEDP>Bullet_GR_RailGrenade_HEDP</Ammo_GR_RailGrenade_HEDP>
+		</ammoTypes>
+		<similarTo>AmmoSet_ChargedShotgun</similarTo>
+	</CombatExtended.AmmoSetDef>
+
+	<!-- ==================== Ammo ========================== -->
+
+	<ThingDef Class="CombatExtended.AmmoDef" Name="GR_RailGrenadeBase" ParentName="MediumAmmoBase" Abstract="True">
+		<description>Low velocity grenade fired from handheld grenade launchers.</description>
+		<statBases>
+			<Mass>0.15</Mass>
+			<Bulk>0.30</Bulk>
+		</statBases>
+		<tradeTags>
+			<li>CE_AutoEnableTrade</li>
+			<li>CE_AutoEnableCrafting_TableMachining</li>
+		</tradeTags>
+		<thingCategories>
+			<li>AmmoGrendeRail</li>
+		</thingCategories>
+		<stackLimit>500</stackLimit>
+		<cookOffFlashScale>100</cookOffFlashScale>
+	</ThingDef>
+
+	<ThingDef Class="CombatExtended.AmmoDef" ParentName="GR_RailGrenadeBase">
+		<defName>Ammo_GR_RailGrenade_HE</defName>
+		<label>Rail grenade (HE)</label>
+		<graphicData>
+			<texPath>Things/Ammo/GrenadeLauncher/HE</texPath>
+			<graphicClass>Graphic_StackCount</graphicClass>
+		</graphicData>
+		<ammoClass>GrenadeHE</ammoClass>
+		<detonateProjectile>Bullet_GR_RailGrenade_HE</detonateProjectile>
+	</ThingDef>
+
+	<ThingDef Class="CombatExtended.AmmoDef" ParentName="GR_RailGrenadeBase">
+		<defName>Ammo_GR_RailGrenade_HEDP</defName>
+		<label>Rail grenade (HEDP)</label>
+		<graphicData>
+			<texPath>Things/Ammo/GrenadeLauncher/DP</texPath>
+			<graphicClass>Graphic_StackCount</graphicClass>
+		</graphicData>
+		<ammoClass>GrenadeHEDP</ammoClass>
+		<detonateProjectile>Bullet_GR_RailGrenade_HE</detonateProjectile>
+	</ThingDef>
+
+	<!-- ================== Projectiles ================== -->
+
+	<ThingDef Name="BaseRailGrenadeBullet" ParentName="BaseExplosiveBullet" Abstract="true">
+		<thingClass>CombatExtended.ProjectileCE_Explosive</thingClass>
+		<graphicData>
+			<texPath>Things/Projectile/LauncherShot</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(0.5,0.5)</drawSize>
+		</graphicData>
+		<projectile Class="CombatExtended.ProjectilePropertiesCE">
+			<speed>30</speed>
+			<dropsCasings>true</dropsCasings>
+			<casingMoteDefname>Fleck_GrenadeLauncherAmmoCasings</casingMoteDefname>
+			<casingFilthDefname>Filth_GrenadeLauncherAmmoCasings</casingFilthDefname>
+		</projectile>
+	</ThingDef>
+
+	<ThingDef ParentName="BaseRailGrenadeBullet">
+		<defName>Bullet_GR_RailGrenade_HE</defName>
+		<label>Rail grenade (HE)</label>
+		<projectile Class="CombatExtended.ProjectilePropertiesCE">
+			<damageDef>GR_NanoExplosion</damageDef>
+			<damageAmountBase>30</damageAmountBase>
+			<explosionRadius>1.5</explosionRadius>
+			<applyDamageToExplosionCellsNeighbors>true</applyDamageToExplosionCellsNeighbors>
+		</projectile>
+		<comps>
+			<li Class="CombatExtended.CompProperties_Fragments">
+				<fragments>
+					<GR_Fragment>20</GR_Fragment>
+				</fragments>
+			</li>
+		</comps>
+	</ThingDef>
+
+	<ThingDef ParentName="BaseRailGrenadeBullet">
+		<defName>Bullet_GR_RailGrenade_HEDP</defName>
+		<thingClass>CombatExtended.BulletCE</thingClass>
+		<label>Rail grenade (HEDP)</label>
+		<projectile Class="CombatExtended.ProjectilePropertiesCE">
+			<damageDef>GR_NanoBullet</damageDef>
+			<damageAmountBase>30</damageAmountBase>
+			<armorPenetrationSharp>80</armorPenetrationSharp>
+			<armorPenetrationBlunt>20</armorPenetrationBlunt>
+		</projectile>
+		<comps>
+			<li Class="CombatExtended.CompProperties_ExplosiveCE">
+				<damageAmountBase>22</damageAmountBase>
+				<explosiveDamageType>GR_NanoExplosion</explosiveDamageType>
+				<explosiveRadius>0.5</explosiveRadius>
+				<applyDamageToExplosionCellsNeighbors>true</applyDamageToExplosionCellsNeighbors>
+			</li>
+			<li Class="CombatExtended.CompProperties_Fragments">
+				<fragments>
+					<GR_Fragment>5</GR_Fragment>
+				</fragments>
+			</li>
+		</comps>
+	</ThingDef>
+
+	<!-- ==================== Recipes ========================== -->
+
+	<RecipeDef ParentName="LauncherAmmoRecipeBase">
+		<defName>MakeAmmo_GR_RailGrenade_HE</defName>
+		<label>make Rail grenade (HE) x100</label>
+		<description>Craft 100 Rail grenade (HE).</description>
+		<jobString>Making Rail grenade (HE).</jobString>
+		<ingredients>
+			<li>
+				<filter>
+					<thingDefs>
+						<li>GR_Nanites</li>
+					</thingDefs>
+				</filter>
+				<count>50</count>
+			</li>
+		</ingredients>
+		<fixedIngredientFilter>
+			<thingDefs>
+				<li>GR_Nanites</li>
+			</thingDefs>
+		</fixedIngredientFilter>
+		<products>
+			<Ammo_GR_RailGrenade_HE>100</Ammo_GR_RailGrenade_HE>
+		</products>
+		<workAmount>4700</workAmount>
+	</RecipeDef>
+
+	<RecipeDef ParentName="LauncherAmmoRecipeBase">
+		<defName>MakeAmmo_GR_RailGrenade_HEDP</defName>
+		<label>make Rail grenade (HEDP) x100</label>
+		<description>Craft 100 Rail grenade (HEDP).</description>
+		<jobString>Making Rail grenade (HEDP).</jobString>
+		<ingredients>
+			<li>
+				<filter>
+					<thingDefs>
+						<li>GR_Nanites</li>
+					</thingDefs>
+				</filter>
+				<count>50</count>
+			</li>
+		</ingredients>
+		<fixedIngredientFilter>
+			<thingDefs>
+				<li>GR_Nanites</li>
+			</thingDefs>
+		</fixedIngredientFilter>
+		<products>
+			<Ammo_GR_RailGrenade_HEDP>100</Ammo_GR_RailGrenade_HEDP>
+		</products>
+		<workAmount>4300</workAmount>
+	</RecipeDef>
+
+</Defs>

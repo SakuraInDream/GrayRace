@@ -38,7 +38,7 @@
     <defName>AmmoSet_12mmAA_Railgun_Gray</defName>
     <label>12mm Anti-Aircraft Railgun</label>
     <ammoTypes>
-      <Ammo_12mmRailgun_Sabot>Bullet_12mmRailgun_GR</Ammo_12mmRailgun_Sabot>
+      <Ammo_12mmRailgun_Sabot>Bullet_12mmRailgun_Mech_GR</Ammo_12mmRailgun_Sabot>
     </ammoTypes>
   </CombatExtended.AmmoSetDef>
 
@@ -89,7 +89,7 @@
   </ThingDef>
 
   <ThingDef ParentName="BaseBulletCE">
-    <defName>Bullet_8mmRailgun_GR</defName>
+    <defName>Bullet_12mmRailgun_GR</defName>
     <label>MG Railgun bullet (Sabot)</label>
     <graphicData>
       <texPath>Things/Projectile/Bullet_Small</texPath>
@@ -111,7 +111,7 @@
   </ThingDef>
 
   <ThingDef ParentName="BaseBulletCE">
-		<defName>Bullet_12mmRailgun_GR</defName>
+		<defName>Bullet_12mmRailgun_Mech_GR</defName>
 		<label>12mm Railgun bullet (Sabot)</label>
 		<graphicData>
 			<texPath>Things/Projectile/Bullet_Big</texPath>

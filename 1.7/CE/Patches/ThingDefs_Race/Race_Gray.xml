@@ -105,11 +105,11 @@
   </Operation>
 
   <Operation Class="PatchOperationRemove">
-    <xpath>Defs/AlienRace.ThingDef_AlienRace[defName="Gray_Race"]/alienRace/raceRestriction/weaponList/GR_RailCannon</xpath>
+    <xpath>Defs/AlienRace.ThingDef_AlienRace[defName="Gray_Race"]/alienRace/raceRestriction/weaponList/li[text()="GR_RailCannon"]</xpath>
   </Operation>
 
   <Operation Class="PatchOperationRemove">
-    <xpath>Defs/AlienRace.ThingDef_AlienRace[defName="Gray_Race"]/alienRace/raceRestriction/weaponList/GR_ShipSlayer</xpath>
+    <xpath>Defs/AlienRace.ThingDef_AlienRace[defName="Gray_Race"]/alienRace/raceRestriction/weaponList/li[text()="GR_ShipSlayer"]</xpath>
   </Operation>
 
 </Patch>

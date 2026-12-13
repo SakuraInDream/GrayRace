@@ -1,24 +1,27 @@
 ﻿<?xml version="1.0" encoding="UTF-8"?>
 <LanguageData>
-  
+
   <!-- EN: Rail assault rifle bullet -->
   <Bullet_GR_RailAssaultRifle.label>磁轨突击步枪弹</Bullet_GR_RailAssaultRifle.label>
-  
+
   <!-- EN: Rail heavy cannon bullet -->
   <Bullet_GR_RailCannon.label>磁轨重炮炮弹</Bullet_GR_RailCannon.label>
-  
+
+  <!-- EN: Rail Revolver bullet -->
+  <Bullet_GR_RailGrendeLauncher.label>TODO</Bullet_GR_RailGrendeLauncher.label>
+
   <!-- EN: Rail minigun bullet -->
   <Bullet_GR_RailMechgun.label>磁轨机枪弹</Bullet_GR_RailMechgun.label>
-  
+
   <!-- EN: Rail shotgun blast -->
   <Bullet_GR_RailShotgun.label>磁轨霰弹</Bullet_GR_RailShotgun.label>
-  
+
   <!-- EN: Rail SMG bullet -->
   <Bullet_GR_RailSMG.label>磁轨冲锋枪弹</Bullet_GR_RailSMG.label>
-  
+
   <!-- EN: Rail Sniper Rifle bullet -->
   <Bullet_GR_RailSniperRifle.label>磁轨狙击步枪弹</Bullet_GR_RailSniperRifle.label>
-  
+
   <!-- EN: Gray Railgun Rifle -->
   <GR_RailAssaultRifle.label>灰裔磁轨步枪</GR_RailAssaultRifle.label>
   <!-- EN: Gray standard rail rifle, also known as Meteor. It uses a compact mid-pressure rail, and a special capacitor applies a powerful EMP coating to the projectile, providing decent penetration while effectively suppressing the movement of mechanical life. Because it is essentially an extended conversion of an SMG, its destructive power is slightly lacking, but it balances functionality and portability to the greatest extent. -->
@@ -29,7 +32,7 @@
   <GR_RailAssaultRifle.tools.barrel.label>枪管</GR_RailAssaultRifle.tools.barrel.label>
   <!-- EN: Gray Railgun Rifle -->
   <GR_RailAssaultRifle.verbs.Verb_Shoot.label>灰裔磁轨步枪</GR_RailAssaultRifle.verbs.Verb_Shoot.label>
-  
+
   <!-- EN: Neutron star -->
   <GR_RailCannon.label>中子星</GR_RailCannon.label>
   <!-- EN: A heavy weapon built in an era before the Gray existed, converted by a group of fanatical heavy-firepower enthusiasts from a decommissioned frigate's secondary gun. Its staggering recoil is difficult even for enhanced soldiers in exoskeletons to handle, so it was handed over to the Gray to deal with the giant creatures encountered during colonial expansion. Using an extended high-pressure rail and a heavy capacitor, it fires armor-piercing high-explosive rounds of tremendous mass; its power is enough to level a small building or reduce a 22nd-century main battle tank to scrap. -->
@@ -38,7 +41,16 @@
   <GR_RailCannon.tools.barrels.label>枪管</GR_RailCannon.tools.barrels.label>
   <!-- EN: Neutron star -->
   <GR_RailCannon.verbs.Verb_Shoot.label>中子星</GR_RailCannon.verbs.Verb_Shoot.label>
-  
+
+  <!-- EN: Gray Railgun Revolver -->
+  <GR_RailGrendeLauncher.label>灰裔磁轨左轮手枪</GR_RailGrendeLauncher.label>
+  <!-- EN: . -->
+  <GR_RailGrendeLauncher.description>灰裔制式防身手枪，又名彗星。一把大口径左轮手枪，被作为防身武器配发，不仅自卫能力出色，在中距离上也有不错的表现。至于它为什么长得像一把转轮榴弹发射器……反正都是6发弹药，都是可旋转弹巢，都是单发装填，当成左轮手枪使用也没有问题吧？</GR_RailGrendeLauncher.description>
+  <!-- EN: barrels -->
+  <GR_RailGrendeLauncher.tools.barrels.label>枪管</GR_RailGrendeLauncher.tools.barrels.label>
+  <!-- EN: Gray Railgun Revolver -->
+  <GR_RailGrendeLauncher.verbs.Verb_Shoot.label>灰裔磁轨左轮手枪</GR_RailGrendeLauncher.verbs.Verb_Shoot.label>
+
   <!-- EN: Gray Railgun Light MachineGun -->
   <GR_RailMachinegun.label>灰裔磁轨轻机枪</GR_RailMachinegun.label>
   <!-- EN: Gray standard rail light machine gun, also known as Star. Using a compact high-pressure rail and a high-capacity capacitor, it continuously pours heavy depleted-uranium armor-piercing rounds at a devastating rate of fire. The fire coverage it creates is like a violent storm, making it the absolute master of base assaults and suppressive fire. -->
@@ -47,7 +59,7 @@
   <GR_RailMachinegun.tools.barrels.label>枪管</GR_RailMachinegun.tools.barrels.label>
   <!-- EN: Gray Railgun Light MachineGun -->
   <GR_RailMachinegun.verbs.Verb_Shoot.label>灰裔磁轨轻机枪</GR_RailMachinegun.verbs.Verb_Shoot.label>
-  
+
   <!-- EN: Gray Railgun PDW -->
   <GR_RailPDW.label>灰裔磁轨冲锋枪</GR_RailPDW.label>
   <!-- EN: Gray standard rail SMG, also known as Satellite. Its low-pressure rail and small capacitor provide only modest muzzle velocity and EMP coating, but in return it offers an extremely high rate of fire, stability, and an almost inaudible report. Its ultra-lightweight design allows for extremely fast draw speed; it is the best partner for infiltration missions and the preferred close-defense weapon of most Gray. -->
@@ -58,7 +70,7 @@
   <GR_RailPDW.tools.barrel.label>枪管</GR_RailPDW.tools.barrel.label>
   <!-- EN: Gray Railgun PDW -->
   <GR_RailPDW.verbs.Verb_Shoot.label>灰裔磁轨个人防卫武器</GR_RailPDW.verbs.Verb_Shoot.label>
-  
+
   <!-- EN: Gray Railgun Shotgun -->
   <GR_RailShotgun.label>灰裔磁轨霰弹枪</GR_RailShotgun.label>
   <!-- EN: Gray standard rail shotgun, also known as White Dwarf. Its unique mid-pressure rail array accelerates multiple projectiles simultaneously, compressing them into a single mass at the muzzle; upon impact, it bursts into a deadly storm of metal. Although it lacks sustained power, it retains terrifying suppressive force at close range and in enclosed spaces. -->
@@ -69,7 +81,7 @@
   <GR_RailShotgun.tools.barrel.label>枪管</GR_RailShotgun.tools.barrel.label>
   <!-- EN: Gray Railgun Shotgun -->
   <GR_RailShotgun.verbs.Verb_Shoot.label>灰裔磁轨霰弹枪</GR_RailShotgun.verbs.Verb_Shoot.label>
-  
+
   <!-- EN: Gray Railgun Sniper Rifle -->
   <GR_RailSniperRifle.label>灰裔磁轨狙击枪</GR_RailSniperRifle.label>
   <!-- EN: Gray standard rail sniper rifle, also known as Comet. A custom over-pressure rail and high-voltage capacitor apply an EMP effect to the projectile while accelerating it to Mach 20, granting incredible penetration and lethality; the kinetic energy released on impact can even pierce the thinner armor of a frigate. Because of its large size, it hinders movement when fully deployed, so the Gray generally use it only when sniping from a fixed position. -->
@@ -80,5 +92,5 @@
   <GR_RailSniperRifle.tools.barrel.label>枪管</GR_RailSniperRifle.tools.barrel.label>
   <!-- EN: Gray Railgun Sniper Rifle -->
   <GR_RailSniperRifle.verbs.Verb_Shoot.label>灰裔磁轨狙击步枪</GR_RailSniperRifle.verbs.Verb_Shoot.label>
-  
+
 </LanguageData>

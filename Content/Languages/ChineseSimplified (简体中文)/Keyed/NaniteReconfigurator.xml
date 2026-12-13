@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <LanguageData>
 
   <!-- EN: Nanite Reconfigurator -->
@@ -13,10 +13,10 @@
   <GR_NaniteReconfigurator_RateHint>分解速度：100 个 / 600 tick（只按质量计算）</GR_NaniteReconfigurator_RateHint>
   <!-- EN: Metallic Matrix -->
   <GR_NaniteReconfigurator_MaterialList>材料列表</GR_NaniteReconfigurator_MaterialList>
-  <!-- EN: On Map -->
-  <GR_NaniteReconfigurator_MapCountHeader>地图内已有</GR_NaniteReconfigurator_MapCountHeader>
-  <!-- EN: Available (unforbidden) on map: {0} -->
-  <GR_NaniteReconfigurator_MapCountTip>地图内可用（未禁用）数量：{0}</GR_NaniteReconfigurator_MapCountTip>
+  <!-- EN: In Storage -->
+  <GR_NaniteReconfigurator_MapCountHeader>库存已有</GR_NaniteReconfigurator_MapCountHeader>
+  <!-- EN: Available (unforbidden) in storage: {0} -->
+  <GR_NaniteReconfigurator_MapCountTip>储存区内可用（未禁用）数量：{0}</GR_NaniteReconfigurator_MapCountTip>
   <!-- EN: Select target material to assimilate -->
   <GR_NaniteReconfigurator_PreviewHint>从左侧选择要分解的材料</GR_NaniteReconfigurator_PreviewHint>
   <!-- EN: Input: {0} -->
@@ -29,8 +29,8 @@
   <GR_NaniteReconfigurator_EstimatedTime>预计时间：{0}</GR_NaniteReconfigurator_EstimatedTime>
   <!-- EN: Est. Yield: {0} Nanites -->
   <GR_NaniteReconfigurator_EstimatedYield>预计产出：{0} 灰潮源质</GR_NaniteReconfigurator_EstimatedYield>
-  <!-- EN: Map Available: {0} -->
-  <GR_NaniteReconfigurator_MapAvailable>地图可用：{0}</GR_NaniteReconfigurator_MapAvailable>
+  <!-- EN: In Storage: {0} -->
+  <GR_NaniteReconfigurator_MapAvailable>库存可用：{0}</GR_NaniteReconfigurator_MapAvailable>
   <!-- EN: Queue Assimilation -->
   <GR_NaniteReconfigurator_AddToQueue>加入队列</GR_NaniteReconfigurator_AddToQueue>
   <!-- EN: Assimilation Queue -->
@@ -53,8 +53,8 @@
   <GR_NaniteReconfigurator_InvalidMaterial>该材料不能分解</GR_NaniteReconfigurator_InvalidMaterial>
   <!-- EN: Minimum batch size is 100 -->
   <GR_NaniteReconfigurator_MinCount>数量至少为 100</GR_NaniteReconfigurator_MinCount>
-  <!-- EN: Insufficient material on map -->
-  <GR_NaniteReconfigurator_NotEnoughMaterial>地图上的材料不足</GR_NaniteReconfigurator_NotEnoughMaterial>
+  <!-- EN: Insufficient material in storage -->
+  <GR_NaniteReconfigurator_NotEnoughMaterial>储存区内的材料不足</GR_NaniteReconfigurator_NotEnoughMaterial>
   <!-- EN: Finish 1 -->
   <GR_NaniteReconfigurator_DebugCompleteCurrentButton>完成当前</GR_NaniteReconfigurator_DebugCompleteCurrentButton>
   <!-- EN: Finish All -->
@@ -67,8 +67,8 @@
   <GR_NaniteReconfigurator_SearchPlaceholder>筛选金属材料...</GR_NaniteReconfigurator_SearchPlaceholder>
   <!-- EN: Max -->
   <GR_NaniteReconfigurator_MaxCount>全部</GR_NaniteReconfigurator_MaxCount>
-  <!-- EN: Set quantity to all available units of this material on the map. -->
-  <GR_NaniteReconfigurator_MaxCountTip>设为当前地图可用该材料的全部数量。</GR_NaniteReconfigurator_MaxCountTip>
+  <!-- EN: Set quantity to all available units of this material in storage. -->
+  <GR_NaniteReconfigurator_MaxCountTip>设为当前储存区可用该材料的全部数量。</GR_NaniteReconfigurator_MaxCountTip>
   <!-- EN: ASSIMILATING -->
   <GR_NaniteReconfigurator_StatusActive>同化分解中</GR_NaniteReconfigurator_StatusActive>
   <!-- EN: STANDBY -->
@@ -89,5 +89,7 @@
   <GR_NaniteReconfigurator_PhaseReset>00 // 场域重置</GR_NaniteReconfigurator_PhaseReset>
   <!-- EN: LIVE: {0} -->
   <GR_NaniteReconfigurator_LiveTask>实时分解：{0}</GR_NaniteReconfigurator_LiveTask>
+  <!-- EN: ACTIVE -->
+  <GR_NaniteReconfigurator_CurrentBadge>当前</GR_NaniteReconfigurator_CurrentBadge>
 
 </LanguageData>

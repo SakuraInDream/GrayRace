@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <IsWindows>false</IsWindows>
     <IsLinux>false</IsLinux>
@@ -97,6 +97,7 @@
   <ItemGroup>
     <Reference Include="$(RimWorldPath)/Assembly-CSharp.dll" Private="False" />
     <Reference Include="$(RimWorldPath)/UnityStubs.dll" Private="False" />
+    <Reference Include="$(RimWorldPath)/Waylith.dll" Private="False" />
     <!-- 我 TM 直接引用工坊的 Harmony 文件 -->
     <Reference Include="$(RimWorldPath)/../../workshop/content/294100/2009463077/1.7/Assemblies/0Harmony.dll" Private="False" />
   </ItemGroup>

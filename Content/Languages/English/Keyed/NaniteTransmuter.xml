@@ -5,7 +5,7 @@
   <GR_NaniteTransmuter_StorageTitle>Nanite Containment</GR_NaniteTransmuter_StorageTitle>
   <GR_NaniteTransmuter_LoadAmount>Load Amt</GR_NaniteTransmuter_LoadAmount>
   <GR_NaniteTransmuter_Load>Load</GR_NaniteTransmuter_Load>
-  <GR_NaniteTransmuter_AvailableOnMap>Map Available: {0}</GR_NaniteTransmuter_AvailableOnMap>
+  <GR_NaniteTransmuter_AvailableOnMap>In Storage: {0}</GR_NaniteTransmuter_AvailableOnMap>
   <GR_NaniteTransmuter_StoredOfMax>{0} / {1}</GR_NaniteTransmuter_StoredOfMax>
   <GR_NaniteTransmuter_ProductList>Material Matrix</GR_NaniteTransmuter_ProductList>
   <GR_NaniteTransmuter_CostPer100>Cost / 100</GR_NaniteTransmuter_CostPer100>
@@ -27,7 +27,7 @@
   <GR_NaniteTransmuter_NotEnoughNanites>Insufficient nanites in containment</GR_NaniteTransmuter_NotEnoughNanites>
   <GR_NaniteTransmuter_InvalidAmount>Invalid amount</GR_NaniteTransmuter_InvalidAmount>
   <GR_NaniteTransmuter_StorageFull>Containment storage is full</GR_NaniteTransmuter_StorageFull>
-  <GR_NaniteTransmuter_NoNanitesOnMap>No available nanites on map</GR_NaniteTransmuter_NoNanitesOnMap>
+  <GR_NaniteTransmuter_NoNanitesOnMap>No available nanites in storage</GR_NaniteTransmuter_NoNanitesOnMap>
   <GR_NaniteTransmuter_MinCount>Minimum batch size is 100</GR_NaniteTransmuter_MinCount>
   <GR_NaniteTransmuter_NoProduct>No target material selected</GR_NaniteTransmuter_NoProduct>
   <GR_NaniteTransmuter_DebugFillButton>Fill</GR_NaniteTransmuter_DebugFillButton>
@@ -39,7 +39,7 @@
   <GR_NaniteTransmuter_DebugCompleteCurrentTip>God mode: Complete the active synthesis task immediately.</GR_NaniteTransmuter_DebugCompleteCurrentTip>
   <GR_NaniteTransmuter_DebugCompleteAllTip>God mode: Complete all queued synthesis tasks immediately.</GR_NaniteTransmuter_DebugCompleteAllTip>
   <GR_NaniteTransmuter_LoadMax>Max</GR_NaniteTransmuter_LoadMax>
-  <GR_NaniteTransmuter_LoadMaxTip>Load as many available nanites from the map as containment allows.</GR_NaniteTransmuter_LoadMaxTip>
+  <GR_NaniteTransmuter_LoadMaxTip>Load as many available nanites from storage as containment allows.</GR_NaniteTransmuter_LoadMaxTip>
   <GR_NaniteTransmuter_SearchPlaceholder>Filter material...</GR_NaniteTransmuter_SearchPlaceholder>
   <GR_NaniteTransmuter_StatusActive>SYNTHESIZING</GR_NaniteTransmuter_StatusActive>
   <GR_NaniteTransmuter_StatusStandby>STANDBY</GR_NaniteTransmuter_StatusStandby>
@@ -51,5 +51,6 @@
   <GR_NaniteTransmuter_PhaseStabilized>04 // STABILIZED</GR_NaniteTransmuter_PhaseStabilized>
   <GR_NaniteTransmuter_PhaseDissolve>00 // FIELD RESET</GR_NaniteTransmuter_PhaseDissolve>
   <GR_NaniteTransmuter_LiveSynthesis>LIVE: {0}</GR_NaniteTransmuter_LiveSynthesis>
+  <GR_NaniteTransmuter_CurrentBadge>ACTIVE</GR_NaniteTransmuter_CurrentBadge>
 
 </LanguageData>

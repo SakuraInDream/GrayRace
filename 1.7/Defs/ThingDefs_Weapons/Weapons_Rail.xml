@@ -515,6 +515,104 @@
     </projectile>
   </ThingDef>
 
+  <!--磁轨发射器（彗星）-->
+  <ThingDef ParentName="BaseHumanMakeableGun">
+    <defName>GR_RailGrendeLauncher</defName>
+    <label>Gray Railgun Revolver</label>
+    <description>.</description>
+    <graphicData>
+      <texPath>Things/Item/Weapon/RailGun/Rail_GL</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>1</drawSize>
+    </graphicData>
+    <equippedAngleOffset>45</equippedAngleOffset>
+    <soundInteract>Interact_Rifle</soundInteract>
+    <weaponClasses>
+      <li>ShortShots</li>
+    </weaponClasses>
+    <recipeMaker>
+      <researchPrerequisites>
+        <li>GR_Railgun</li>
+        <li>GR_T1WeaponTech</li>
+      </researchPrerequisites>
+      <recipeUsers Inherit="False">
+        <li>GR_NaniteReconfigurator</li>
+      </recipeUsers>
+      <skillRequirements>
+        <Crafting>8</Crafting>
+      </skillRequirements>
+    </recipeMaker>
+    <thingSetMakerTags>
+      <li>RewardStandardQualitySuper</li>
+    </thingSetMakerTags>
+    <thingCategories>
+      <li>GR_WeaponsRanged</li>
+    </thingCategories>
+    <techLevel>Spacer</techLevel>
+    <statBases>
+      <WorkToMake>90000</WorkToMake>
+      <Mass>4.5</Mass>
+      <AccuracyTouch>0.7</AccuracyTouch>
+      <AccuracyShort>0.8</AccuracyShort>
+      <AccuracyMedium>0.7</AccuracyMedium>
+      <AccuracyLong>0.5</AccuracyLong>
+      <RangedWeapon_Cooldown>1</RangedWeapon_Cooldown>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <GR_Alloy>70</GR_Alloy>
+      <GR_Nanites>40</GR_Nanites>
+    </costList>
+    <verbs>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>Bullet_GR_RailGrendeLauncher</defaultProjectile>
+        <warmupTime>0.5</warmupTime>
+        <forcedMissRadius>1</forcedMissRadius>
+        <range>18.9</range>
+        <burstShotCount>1</burstShotCount>
+        <ticksBetweenBurstShots>30</ticksBetweenBurstShots>
+        <soundCast>GR_RailShotGunShoot</soundCast>
+        <soundCastTail>GunTail_Heavy</soundCastTail>
+        <muzzleFlashScale>9</muzzleFlashScale>
+        <targetParams>
+          <canTargetLocations>true</canTargetLocations>
+        </targetParams>
+      </li>
+    </verbs>
+    <tools>
+      <li>
+        <label>barrels</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>11.7</power>
+        <cooldownTime>2.6</cooldownTime>
+      </li>
+    </tools>
+    <weaponTags Inherit="False">
+      <li>GR_T1Weapon</li>
+    </weaponTags>
+  </ThingDef>
+
+  <ThingDef ParentName="BaseBullet">
+    <defName>Bullet_GR_RailGrendeLauncher</defName>
+    <label>Rail Revolver bullet</label>
+    <thingClass>Projectile_Explosive</thingClass>
+    <graphicData>
+      <texPath>Things/Projectile/LauncherShot</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <projectile>
+      <damageDef>GR_NanoExplosion</damageDef>
+      <damageAmountBase>50</damageAmountBase>
+      <explosionRadius>2</explosionRadius>
+      <stoppingPower>3</stoppingPower>
+      <speed>40</speed>
+    </projectile>
+  </ThingDef>
+
   <!--磁轨重武器（质量）-->
   <ThingDef ParentName="BaseHumanMakeableGun">
     <defName>GR_RailCannon</defName>

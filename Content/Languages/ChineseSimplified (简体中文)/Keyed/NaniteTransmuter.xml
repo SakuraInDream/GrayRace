@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <LanguageData>
 
   <!-- EN: Nanite Transmuter -->
@@ -9,8 +9,8 @@
   <GR_NaniteTransmuter_LoadAmount>装填数量</GR_NaniteTransmuter_LoadAmount>
   <!-- EN: Load -->
   <GR_NaniteTransmuter_Load>装填</GR_NaniteTransmuter_Load>
-  <!-- EN: Map Available: {0} -->
-  <GR_NaniteTransmuter_AvailableOnMap>地图可用：{0}</GR_NaniteTransmuter_AvailableOnMap>
+  <!-- EN: In Storage: {0} -->
+  <GR_NaniteTransmuter_AvailableOnMap>库存可用：{0}</GR_NaniteTransmuter_AvailableOnMap>
   <!-- EN: {0} / {1} -->
   <GR_NaniteTransmuter_StoredOfMax>已存储 / 最大存储：{0} / {1}</GR_NaniteTransmuter_StoredOfMax>
   <!-- EN: Material Matrix -->
@@ -53,8 +53,8 @@
   <GR_NaniteTransmuter_InvalidAmount>无效数量</GR_NaniteTransmuter_InvalidAmount>
   <!-- EN: Containment storage is full -->
   <GR_NaniteTransmuter_StorageFull>机器存储已满</GR_NaniteTransmuter_StorageFull>
-  <!-- EN: No available nanites on map -->
-  <GR_NaniteTransmuter_NoNanitesOnMap>地图上没有可装填的灰潮源质</GR_NaniteTransmuter_NoNanitesOnMap>
+  <!-- EN: No available nanites in storage -->
+  <GR_NaniteTransmuter_NoNanitesOnMap>储存区内没有可装填的灰潮源质</GR_NaniteTransmuter_NoNanitesOnMap>
   <!-- EN: Minimum batch size is 100 -->
   <GR_NaniteTransmuter_MinCount>制造数量至少为 100</GR_NaniteTransmuter_MinCount>
   <!-- EN: No target material selected -->
@@ -77,8 +77,8 @@
   <GR_NaniteTransmuter_DebugCompleteAllTip>God mode：立即完成队列中的全部配方。</GR_NaniteTransmuter_DebugCompleteAllTip>
   <!-- EN: Max -->
   <GR_NaniteTransmuter_LoadMax>最大</GR_NaniteTransmuter_LoadMax>
-  <!-- EN: Load as many available nanites from the map as containment allows. -->
-  <GR_NaniteTransmuter_LoadMaxTip>尽可能装填地图上的灰潮源质至存储上限。</GR_NaniteTransmuter_LoadMaxTip>
+  <!-- EN: Load as many available nanites from storage as containment allows. -->
+  <GR_NaniteTransmuter_LoadMaxTip>尽可能装填储存区内的灰潮源质至存储上限。</GR_NaniteTransmuter_LoadMaxTip>
   <!-- EN: Filter material... -->
   <GR_NaniteTransmuter_SearchPlaceholder>筛选材料名称...</GR_NaniteTransmuter_SearchPlaceholder>
   <!-- EN: SYNTHESIZING -->
@@ -101,5 +101,7 @@
   <GR_NaniteTransmuter_PhaseDissolve>00 // 场域重置</GR_NaniteTransmuter_PhaseDissolve>
   <!-- EN: LIVE: {0} -->
   <GR_NaniteTransmuter_LiveSynthesis>实时合成：{0}</GR_NaniteTransmuter_LiveSynthesis>
+  <!-- EN: ACTIVE -->
+  <GR_NaniteTransmuter_CurrentBadge>当前</GR_NaniteTransmuter_CurrentBadge>
 
 </LanguageData>

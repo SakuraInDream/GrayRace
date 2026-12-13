@@ -5,6 +5,8 @@
   <GR_Longjump.label>长距跳跃（待优化）</GR_Longjump.label>
   <!-- EN: Utilize the suspension device embedded in the armor to quickly jump to a distance. -->
   <GR_Longjump.description>利用装甲内置的悬浮装置，快速跳跃到远处。</GR_Longjump.description>
+  <!-- EN: <color=#E6E64CFF>长距跳跃（待优化）</color>\n\n利用装甲内置的悬浮装置，快速跳跃到远处。\n\n冷却时间: 0.4小时 -->
+  <GR_Longjump.cachedTooltip>TODO</GR_Longjump.cachedTooltip>
   <!-- EN: jump -->
   <GR_Longjump.verbProperties.label>跳跃</GR_Longjump.verbProperties.label>
   

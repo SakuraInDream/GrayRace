@@ -35,7 +35,11 @@ namespace SD.GrayRace.ITabs
         internal static Rect DrawTabShell(Vector2 tabSize)
         {
             Rect fullRect = new Rect(0f, 0f, tabSize.x, tabSize.y);
-            Widgets.DrawBoxSolid(fullRect, GrayMechDrydockTabStyle.BgDark);
+            if (Event.current.type == EventType.Repaint)
+            {
+                Widgets.DrawBoxSolid(fullRect, GrayMechDrydockTabStyle.BgDark);
+            }
+
             return fullRect.ContractedBy(Margin);
         }
 
@@ -45,10 +49,14 @@ namespace SD.GrayRace.ITabs
         /// </summary>
         internal static Rect DrawIndustrialPanel(Rect rect, Color outlineColor)
         {
-            Widgets.DrawMenuSection(rect);
-            Widgets.DrawBoxSolid(rect.ContractedBy(1f), GrayMechDrydockTabStyle.BgPanel);
             Rect innerFrame = rect.ContractedBy(5f);
-            Widgets.DrawBoxSolidWithOutline(innerFrame, GrayMechDrydockTabStyle.CardFillMuted, outlineColor);
+            if (Event.current.type == EventType.Repaint)
+            {
+                Widgets.DrawMenuSection(rect);
+                Widgets.DrawBoxSolid(rect.ContractedBy(1f), GrayMechDrydockTabStyle.BgPanel);
+                Widgets.DrawBoxSolidWithOutline(innerFrame, GrayMechDrydockTabStyle.CardFillMuted, outlineColor);
+            }
+
             return innerFrame.ContractedBy(8f);
         }
 
@@ -63,6 +71,11 @@ namespace SD.GrayRace.ITabs
             string rightPillText = null,
             Color? rightPillColor = null)
         {
+            if (Event.current.type != EventType.Repaint)
+            {
+                return rect.yMax;
+            }
+
             Widgets.DrawBoxSolid(
                 new Rect(rect.x, rect.yMax - 2f, rect.width, 2f),
                 new Color(accentColor.r, accentColor.g, accentColor.b, 0.30f));
@@ -92,7 +105,7 @@ namespace SD.GrayRace.ITabs
             else if (!string.IsNullOrEmpty(rightPillText))
             {
                 Rect pillRect = new Rect(rect.xMax - 44f, rect.y + 1f, 44f, rect.height - 5f);
-                GrayMechDrydockPanelWidgets.DrawPill(pillRect, rightPillText, rightPillColor ?? accentColor);
+                DrawSingleLinePill(pillRect, rightPillText, rightPillColor ?? accentColor);
             }
 
             GUI.color = oldColor;
@@ -100,6 +113,38 @@ namespace SD.GrayRace.ITabs
             Text.Font = oldFont;
             Text.Anchor = oldAnchor;
             return rect.yMax;
+        }
+
+        /// <summary>
+        /// 单行工业状态胶囊：视觉与船坞 DrawPill 一致，避免为动态数字/百分比反复测量多行文本并污染缓存。
+        /// </summary>
+        internal static void DrawSingleLinePill(Rect rect, string label, Color color)
+        {
+            if (Event.current.type != EventType.Repaint)
+            {
+                return;
+            }
+
+            Widgets.DrawBoxSolidWithOutline(
+                rect,
+                new Color(color.r, color.g, color.b, 0.18f),
+                new Color(color.r, color.g, color.b, 0.92f));
+
+            TextAnchor oldAnchor = Text.Anchor;
+            GameFont oldFont = Text.Font;
+            Color oldColor = GUI.color;
+            bool oldWrap = Text.WordWrap;
+
+            Text.Anchor = TextAnchor.MiddleCenter;
+            Text.Font = GameFont.Tiny;
+            Text.WordWrap = false;
+            GUI.color = Color.white;
+            Widgets.Label(new Rect(rect.x + 4f, rect.y, Mathf.Max(4f, rect.width - 8f), rect.height), label ?? string.Empty);
+
+            GUI.color = oldColor;
+            Text.WordWrap = oldWrap;
+            Text.Anchor = oldAnchor;
+            Text.Font = oldFont;
         }
 
         /// <summary>
@@ -113,6 +158,11 @@ namespace SD.GrayRace.ITabs
             Color valueColor,
             float rowHeight = 26f)
         {
+            if (Event.current.type != EventType.Repaint)
+            {
+                return y + rowHeight + 4f;
+            }
+
             const float valueGap = 8f;
             float labelWidth = Mathf.Min(124f, areaRect.width * 0.40f);
             float valueWidth = areaRect.width - labelWidth - valueGap;
@@ -158,6 +208,11 @@ namespace SD.GrayRace.ITabs
         /// </summary>
         internal static void DrawThingIconTile(Rect rect, ThingDef def, Color accent)
         {
+            if (Event.current.type != EventType.Repaint)
+            {
+                return;
+            }
+
             Rect shadowRect = rect;
             shadowRect.x += 2f;
             shadowRect.y += 2f;
@@ -170,7 +225,7 @@ namespace SD.GrayRace.ITabs
 
             Rect innerRect = rect.ContractedBy(3f);
             Widgets.DrawBoxSolid(innerRect, GrayMechDrydockTabStyle.SlotInnerColor);
-            if (def != null && def.DrawMatSingle?.mainTexture != null)
+            if (def != null && (def.uiIcon != null || def.DrawMatSingle?.mainTexture != null))
             {
                 Widgets.ThingIcon(innerRect, def);
             }
@@ -181,6 +236,11 @@ namespace SD.GrayRace.ITabs
         /// </summary>
         internal static void DrawBayBackdrop(Rect rect)
         {
+            if (Event.current.type != EventType.Repaint)
+            {
+                return;
+            }
+
             Texture2D texture = GetDesignerGridTexture();
             if (texture == null)
             {
@@ -218,8 +278,11 @@ namespace SD.GrayRace.ITabs
         /// </summary>
         internal static string DrawIndustrialTextField(Rect rect, string value, Color? outlineColor = null)
         {
-            Color border = outlineColor ?? new Color(GrayMechDrydockTabStyle.HullOutline.r, GrayMechDrydockTabStyle.HullOutline.g, GrayMechDrydockTabStyle.HullOutline.b, 0.45f);
-            Widgets.DrawBoxSolidWithOutline(rect, FieldBg, border);
+            if (Event.current.type == EventType.Repaint)
+            {
+                Color border = outlineColor ?? new Color(GrayMechDrydockTabStyle.HullOutline.r, GrayMechDrydockTabStyle.HullOutline.g, GrayMechDrydockTabStyle.HullOutline.b, 0.45f);
+                Widgets.DrawBoxSolidWithOutline(rect, FieldBg, border);
+            }
 
             TextAnchor oldAnchor = Text.Anchor;
             GameFont oldFont = Text.Font;
@@ -247,16 +310,19 @@ namespace SD.GrayRace.ITabs
 
             if (!hasQuery)
             {
-                TextAnchor oldAnchor = Text.Anchor;
-                GameFont oldFont = Text.Font;
-                Color oldColor = GUI.color;
-                Text.Font = GameFont.Tiny;
-                Text.Anchor = TextAnchor.MiddleLeft;
-                GUI.color = new Color(SubTextColor.r, SubTextColor.g, SubTextColor.b, 0.65f);
-                Widgets.Label(new Rect(fieldRect.x + 6f, fieldRect.y, fieldRect.width - 10f, fieldRect.height), placeholder);
-                GUI.color = oldColor;
-                Text.Font = oldFont;
-                Text.Anchor = oldAnchor;
+                if (Event.current.type == EventType.Repaint)
+                {
+                    TextAnchor oldAnchor = Text.Anchor;
+                    GameFont oldFont = Text.Font;
+                    Color oldColor = GUI.color;
+                    Text.Font = GameFont.Tiny;
+                    Text.Anchor = TextAnchor.MiddleLeft;
+                    GUI.color = new Color(SubTextColor.r, SubTextColor.g, SubTextColor.b, 0.65f);
+                    Widgets.Label(new Rect(fieldRect.x + 6f, fieldRect.y, fieldRect.width - 10f, fieldRect.height), placeholder);
+                    GUI.color = oldColor;
+                    Text.Font = oldFont;
+                    Text.Anchor = oldAnchor;
+                }
             }
             else
             {
@@ -280,81 +346,85 @@ namespace SD.GrayRace.ITabs
             bool primary = false,
             bool playClickSound = true)
         {
-            Color accent = accentOverride ?? GrayMechDrydockTabStyle.AuxiliaryColor;
-            bool hovered = enabled && Mouse.IsOver(rect);
-            bool pressed = hovered && Input.GetMouseButton(0);
-
-            Color fill;
-            Color border;
-            if (!enabled)
+            if (Event.current.type == EventType.Repaint)
             {
-                fill = new Color(0.06f, 0.08f, 0.09f, 0.88f);
-                border = new Color(0.18f, 0.24f, 0.25f, 0.55f);
-            }
-            else if (primary)
-            {
-                float mult = pressed ? 0.38f : (hovered ? 0.62f : 0.46f);
-                fill = new Color(accent.r * mult, accent.g * mult, accent.b * mult, 0.98f);
-                border = hovered
-                    ? GrayMechDrydockTabStyle.HullAccentColor
-                    : new Color(accent.r, accent.g, accent.b, 0.90f);
-            }
-            else
-            {
-                fill = pressed
-                    ? new Color(0.05f, 0.07f, 0.08f, 1.00f)
-                    : (hovered
-                        ? new Color(0.14f, 0.21f, 0.22f, 1.00f)
-                        : new Color(0.09f, 0.13f, 0.14f, 0.98f));
-                border = hovered
-                    ? accent
-                    : new Color(0.22f, 0.31f, 0.33f, 0.88f);
-            }
+                Color accent = accentOverride ?? GrayMechDrydockTabStyle.AuxiliaryColor;
+                bool hovered = enabled && Mouse.IsOver(rect);
+                bool pressed = hovered && Input.GetMouseButton(0);
 
-            Widgets.DrawBoxSolid(rect, fill);
-            Widgets.DrawBoxSolidWithOutline(rect, Color.clear, border, 1);
-
-            if (enabled)
-            {
-                Color stripColor = primary
-                    ? (hovered ? Color.white : GrayMechDrydockTabStyle.HullAccentColor)
-                    : (hovered ? accent : new Color(accent.r, accent.g, accent.b, 0.55f));
-
-                if (rect.width <= 40f)
+                Color fill;
+                Color border;
+                if (!enabled)
                 {
-                    Widgets.DrawBoxSolid(new Rect(rect.x + 1f, rect.yMax - 2f, rect.width - 2f, 2f), stripColor);
+                    fill = new Color(0.06f, 0.08f, 0.09f, 0.88f);
+                    border = new Color(0.18f, 0.24f, 0.25f, 0.55f);
+                }
+                else if (primary)
+                {
+                    float mult = pressed ? 0.38f : (hovered ? 0.62f : 0.46f);
+                    fill = new Color(accent.r * mult, accent.g * mult, accent.b * mult, 0.98f);
+                    border = hovered
+                        ? GrayMechDrydockTabStyle.HullAccentColor
+                        : new Color(accent.r, accent.g, accent.b, 0.90f);
                 }
                 else
                 {
-                    float stripW = primary ? 3f : 2f;
-                    Widgets.DrawBoxSolid(new Rect(rect.x + 1f, rect.y + 1f, stripW, rect.height - 2f), stripColor);
+                    fill = pressed
+                        ? new Color(0.05f, 0.07f, 0.08f, 1.00f)
+                        : (hovered
+                            ? new Color(0.14f, 0.21f, 0.22f, 1.00f)
+                            : new Color(0.09f, 0.13f, 0.14f, 0.98f));
+                    border = hovered
+                        ? accent
+                        : new Color(0.22f, 0.31f, 0.33f, 0.88f);
                 }
+
+                Widgets.DrawBoxSolidWithOutline(rect, fill, border, 1);
+
+                if (enabled)
+                {
+                    Color stripColor = primary
+                        ? (hovered ? Color.white : GrayMechDrydockTabStyle.HullAccentColor)
+                        : (hovered ? accent : new Color(accent.r, accent.g, accent.b, 0.55f));
+
+                    if (rect.width <= 40f)
+                    {
+                        Widgets.DrawBoxSolid(new Rect(rect.x + 1f, rect.yMax - 2f, rect.width - 2f, 2f), stripColor);
+                    }
+                    else
+                    {
+                        float stripW = primary ? 3f : 2f;
+                        Widgets.DrawBoxSolid(new Rect(rect.x + 1f, rect.y + 1f, stripW, rect.height - 2f), stripColor);
+                    }
+                }
+
+                TextAnchor oldAnchor = Text.Anchor;
+                GameFont oldFont = Text.Font;
+                Color oldColor = GUI.color;
+                bool oldWrap = Text.WordWrap;
+
+                Text.Font = GameFont.Small;
+                Text.Anchor = TextAnchor.MiddleCenter;
+                Text.WordWrap = false;
+                GUI.color = !enabled
+                    ? new Color(0.42f, 0.50f, 0.50f)
+                    : (primary
+                        ? new Color(0.95f, 0.99f, 0.98f)
+                        : (hovered ? Color.white : RowLabelText));
+
+                float pad = rect.width <= 40f ? 2f : 6f;
+                float textWidth = Mathf.Max(4f, rect.width - pad * 2f);
+                string rawLabel = label ?? string.Empty;
+                string displayLabel = primary ? "<b>" + rawLabel.Truncate(textWidth) + "</b>" : rawLabel.Truncate(textWidth);
+                Widgets.Label(
+                    new Rect(rect.x + pad, rect.y, textWidth, rect.height),
+                    displayLabel);
+
+                GUI.color = oldColor;
+                Text.WordWrap = oldWrap;
+                Text.Font = oldFont;
+                Text.Anchor = oldAnchor;
             }
-
-            TextAnchor oldAnchor = Text.Anchor;
-            GameFont oldFont = Text.Font;
-            Color oldColor = GUI.color;
-            bool oldWrap = Text.WordWrap;
-
-            Text.Font = GameFont.Small;
-            Text.Anchor = TextAnchor.MiddleCenter;
-            Text.WordWrap = false;
-            GUI.color = !enabled
-                ? new Color(0.42f, 0.50f, 0.50f)
-                : (primary
-                    ? new Color(0.95f, 0.99f, 0.98f)
-                    : (hovered ? Color.white : RowLabelText));
-
-            float pad = rect.width <= 40f ? 2f : 6f;
-            string displayLabel = primary ? $"<b>{label}</b>" : (label ?? string.Empty);
-            Widgets.Label(
-                new Rect(rect.x + pad, rect.y, Mathf.Max(4f, rect.width - pad * 2f), rect.height),
-                displayLabel.Truncate(Mathf.Max(4f, rect.width - pad * 2f)));
-
-            GUI.color = oldColor;
-            Text.WordWrap = oldWrap;
-            Text.Font = oldFont;
-            Text.Anchor = oldAnchor;
 
             if (!Widgets.ButtonInvisible(rect))
             {
@@ -386,6 +456,11 @@ namespace SD.GrayRace.ITabs
             bool activePulse,
             string overlayLabel)
         {
+            if (Event.current.type != EventType.Repaint)
+            {
+                return;
+            }
+
             float ratio = Mathf.Clamp01(fillRatio);
             Widgets.DrawBoxSolidWithOutline(rect, GrayMechDrydockTabStyle.SlotInnerColor, new Color(barColor.r, barColor.g, barColor.b, 0.55f));
 
@@ -435,18 +510,31 @@ namespace SD.GrayRace.ITabs
 
         internal static void DrawPowerPill(Rect topInnerRect, ThingWithComps building, bool isAutoWorking)
         {
-            CompPowerTrader powerComp = building.GetComp<CompPowerTrader>();
-            if (powerComp == null)
+            if (Event.current.type != EventType.Repaint || building == null)
             {
                 return;
             }
 
-            float watts = powerComp.PowerOn ? Mathf.Abs(powerComp.PowerOutput) : 0f;
+            DrawPowerPill(topInnerRect, building.GetComp<CompPowerTrader>(), isAutoWorking);
+        }
+
+        internal static void DrawPowerPill(
+            Rect topInnerRect,
+            CompPowerTrader powerComp,
+            bool isAutoWorking,
+            string cachedWattsLabel = null)
+        {
+            if (Event.current.type != EventType.Repaint || powerComp == null)
+            {
+                return;
+            }
+
             Color pillColor = !powerComp.PowerOn
                 ? GrayMechDrydockTabStyle.SelectedColor
                 : (isAutoWorking ? GrayMechDrydockTabStyle.EngineColor : GrayMechDrydockTabStyle.AuxiliaryColor);
             Rect pillRect = new Rect(topInnerRect.xMax - CloseButtonReserveRight - 86f, topInnerRect.y, 86f, 22f);
-            GrayMechDrydockPanelWidgets.DrawPill(pillRect, watts.ToString("0") + " W", pillColor);
+            string label = cachedWattsLabel ?? ((powerComp.PowerOn ? Mathf.Abs(powerComp.PowerOutput) : 0f).ToString("0") + " W");
+            DrawSingleLinePill(pillRect, label, pillColor);
         }
 
         internal static void GetMachineStatus(
@@ -480,6 +568,42 @@ namespace SD.GrayRace.ITabs
             }
 
             label = (keyPrefix + "_StatusStandby").Translate().ToString();
+            color = GrayMechDrydockTabStyle.ReadyColor;
+        }
+
+        internal static void GetMachineStatus(
+            CompPowerTrader powerComp,
+            CompBreakdownable breakdownComp,
+            bool isAutoWorking,
+            string brokenLabel,
+            string noPowerLabel,
+            string activeLabel,
+            string standbyLabel,
+            out string label,
+            out Color color)
+        {
+            if (breakdownComp != null && breakdownComp.BrokenDown)
+            {
+                label = brokenLabel;
+                color = GrayMechDrydockTabStyle.LockedColor;
+                return;
+            }
+
+            if (powerComp != null && !powerComp.PowerOn)
+            {
+                label = noPowerLabel;
+                color = GrayMechDrydockTabStyle.SelectedColor;
+                return;
+            }
+
+            if (isAutoWorking)
+            {
+                label = activeLabel;
+                color = GrayMechDrydockTabStyle.EngineColor;
+                return;
+            }
+
+            label = standbyLabel;
             color = GrayMechDrydockTabStyle.ReadyColor;
         }
 

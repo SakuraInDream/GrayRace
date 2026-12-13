@@ -45,7 +45,13 @@ namespace SD.GrayRace.ITabs
 
         internal static readonly float[] CellOrder = new float[AssemblyCellCount];
         internal static readonly float[] CellScatterAngle = new float[AssemblyCellCount];
+        internal static readonly float[] CellScatterCos = new float[AssemblyCellCount];
+        internal static readonly float[] CellScatterSin = new float[AssemblyCellCount];
         internal static readonly float[] CellScatterDist = new float[AssemblyCellCount];
+        internal static readonly float[] CellPeelStart = new float[AssemblyCellCount];
+        internal static readonly float[] CellCondenseStart = new float[AssemblyCellCount];
+        internal static readonly float[] CellAssembleStart = new float[AssemblyCellCount];
+        internal static readonly Rect[] CellUvRects = new Rect[AssemblyCellCount];
         internal static readonly int[] CellEmitterIndex = new int[AssemblyCellCount];
         private static bool assemblyTableInitialized;
 
@@ -57,20 +63,32 @@ namespace SD.GrayRace.ITabs
             }
 
             assemblyTableInitialized = true;
+            const float uvStep = 1f / AssemblyGridSize;
             for (int gy = 0; gy < AssemblyGridSize; gy++)
             {
-                float normY = 1f - (gy + 0.5f) / AssemblyGridSize;
+                float normTop = (gy + 0.5f) / AssemblyGridSize;
+                float normY = 1f - normTop;
+                float uvV = 1f - (float)(gy + 1) / AssemblyGridSize;
                 for (int gx = 0; gx < AssemblyGridSize; gx++)
                 {
                     int idx = gy * AssemblyGridSize + gx;
                     float dx = (gx + 0.5f) / AssemblyGridSize - 0.5f;
-                    float dy = (gy + 0.5f) / AssemblyGridSize - 0.5f;
+                    float dy = normTop - 0.5f;
                     float radial = Mathf.Clamp01(Mathf.Sqrt(dx * dx + dy * dy) / 0.7071f);
                     float hash = DeterministicHash(gx, gy);
 
-                    CellOrder[idx] = Mathf.Clamp01(normY * 0.52f + radial * 0.24f + hash * 0.24f);
-                    CellScatterAngle[idx] = Mathf.Atan2(dy, dx) + (hash - 0.5f) * 1.9f;
+                    float cellOrder = Mathf.Clamp01(normY * 0.52f + radial * 0.24f + hash * 0.24f);
+                    float scatterAngle = Mathf.Atan2(dy, dx) + (hash - 0.5f) * 1.9f;
+
+                    CellOrder[idx] = cellOrder;
+                    CellScatterAngle[idx] = scatterAngle;
+                    CellScatterCos[idx] = Mathf.Cos(scatterAngle);
+                    CellScatterSin[idx] = Mathf.Sin(scatterAngle);
                     CellScatterDist[idx] = 0.65f + hash * 0.55f;
+                    CellPeelStart[idx] = Mathf.Clamp01(normTop * 0.56f + (1f - cellOrder) * 0.44f) * 0.34f;
+                    CellCondenseStart[idx] = 0.30f + cellOrder * 0.28f;
+                    CellAssembleStart[idx] = cellOrder * 0.42f;
+                    CellUvRects[idx] = new Rect((float)gx / AssemblyGridSize, uvV, uvStep, uvStep);
                     CellEmitterIndex[idx] = (dy < 0f ? 0 : 2) + (dx < 0f ? 0 : 1);
                 }
             }
@@ -298,19 +316,32 @@ namespace SD.GrayRace.ITabs
             float thickness,
             bool dashed)
         {
+            if (segments <= 0)
+            {
+                return;
+            }
+
             float step = Mathf.PI * 2f / segments;
+            float cosStep = Mathf.Cos(step);
+            float sinStep = Mathf.Sin(step);
+            float cosA = Mathf.Cos(rotation);
+            float sinA = Mathf.Sin(rotation);
+            Vector2 p0 = new Vector2(center.x + cosA * radius, center.y + sinA * radius);
+
             for (int i = 0; i < segments; i++)
             {
-                if (dashed && i % 2 == 1)
+                float nextCos = cosA * cosStep - sinA * sinStep;
+                float nextSin = sinA * cosStep + cosA * sinStep;
+                Vector2 p1 = new Vector2(center.x + nextCos * radius, center.y + nextSin * radius);
+
+                if (!dashed || (i & 1) == 0)
                 {
-                    continue;
+                    Widgets.DrawLine(p0, p1, color, thickness);
                 }
 
-                float a0 = rotation + i * step;
-                float a1 = rotation + (i + 1) * step;
-                Vector2 p0 = new Vector2(center.x + Mathf.Cos(a0) * radius, center.y + Mathf.Sin(a0) * radius);
-                Vector2 p1 = new Vector2(center.x + Mathf.Cos(a1) * radius, center.y + Mathf.Sin(a1) * radius);
-                Widgets.DrawLine(p0, p1, color, thickness);
+                cosA = nextCos;
+                sinA = nextSin;
+                p0 = p1;
             }
         }
 

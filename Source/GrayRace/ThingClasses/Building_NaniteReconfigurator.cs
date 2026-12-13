@@ -9,10 +9,11 @@ namespace SD.GrayRace.ThingClasses
 {
     /// <summary>
     /// 纳米重塑台：
-    /// - 玩家从地图上的金属材料中选择输入，加入队列时立即从地图扣除。
+    /// - 玩家从殖民地储存区内的金属材料中选择输入，加入队列时立即扣除。
     /// - 任务完成后在输出格生成灰潮源质。
     /// - 产出只看质量：每 0.1kg 产出 1 灰潮源质，不考虑市场价值和耐久度倍率。
     /// - 速度固定：100 个材料耗时 600 tick。
+    /// - 仅在自动分解队列运行时提升功耗至 10000W，手工制作 Bill 保持待机功耗。
     /// - 取消任务或拆除机器会退还尚未完成的输入材料。
     /// </summary>
     public class Building_NaniteReconfigurator : Building_WorkTable
@@ -28,6 +29,12 @@ namespace SD.GrayRace.ThingClasses
         public const float IdlePowerConsumption = 1000f;
         public const float WorkingPowerConsumption = 10000f;
 
+        private const int WorkCheckIntervalTicks = 30;
+        private const float MaterialCountCacheIntervalSeconds = 0.25f;
+
+        private static readonly Dictionary<ThingDef, float> CachedMassByDef = new Dictionary<ThingDef, float>();
+        private static readonly List<Thing> TmpRemovalBuffer = new List<Thing>();
+
         private List<NaniteReconfiguratorTask> tasks = new List<NaniteReconfiguratorTask>();
 
         [Unsaved]
@@ -37,17 +44,45 @@ namespace SD.GrayRace.ThingClasses
         private CompBreakdownable breakdownComp;
 
         [Unsaved]
-        private int lastManualWorkTick = -2;
+        private IntVec3 cachedOutputCell = IntVec3.Invalid;
 
         [Unsaved]
-        private int cachedMaterialCountFrame = -1;
+        private int lastWorkSyncTick = -1;
+
+        [Unsaved]
+        private bool wasAutoWorking;
+
+        [Unsaved]
+        private int nextCompletionTick = int.MaxValue;
+
+        [Unsaved]
+        private int workTickAccumulator;
+
+        [Unsaved]
+        private bool queuedOutputDirty = true;
+
+        [Unsaved]
+        private int cachedQueuedOutput;
+
+        [Unsaved]
+        private float cachedMaterialCountTime = -1f;
+
+        [Unsaved]
+        private Map cachedMaterialCountMap;
 
         [Unsaved]
         private readonly Dictionary<ThingDef, int> cachedMaterialCounts = new Dictionary<ThingDef, int>();
 
+        [Unsaved]
+        private List<ThingDefCountClass> pendingLoadRefunds;
+
         public List<NaniteReconfiguratorTask> Tasks => tasks;
 
         public NaniteReconfiguratorTask ActiveTask => tasks.Count > 0 ? tasks[0] : null;
+
+        public CompPowerTrader PowerTraderComp => powerComp;
+
+        public CompBreakdownable BreakdownComp => breakdownComp;
 
         public bool IsAutoWorking => tasks.Count > 0
             && powerComp != null
@@ -58,6 +93,11 @@ namespace SD.GrayRace.ThingClasses
         {
             get
             {
+                if (!queuedOutputDirty)
+                {
+                    return cachedQueuedOutput;
+                }
+
                 long total = 0L;
                 for (int i = 0; i < tasks.Count; i++)
                 {
@@ -70,11 +110,15 @@ namespace SD.GrayRace.ThingClasses
                     total += task.outputNanites;
                     if (total >= int.MaxValue)
                     {
-                        return int.MaxValue;
+                        cachedQueuedOutput = int.MaxValue;
+                        queuedOutputDirty = false;
+                        return cachedQueuedOutput;
                     }
                 }
 
-                return (int)total;
+                cachedQueuedOutput = (int)total;
+                queuedOutputDirty = false;
+                return cachedQueuedOutput;
             }
         }
 
@@ -90,14 +134,12 @@ namespace SD.GrayRace.ThingClasses
                     return IntVec3.Invalid;
                 }
 
-                DefModExtension_NaniteReconfiguratorOutput output =
-                    def.GetModExtension<DefModExtension_NaniteReconfiguratorOutput>();
-                IntVec3 offset = output != null
-                    ? output.outputOffset.RotatedBy(Rotation)
-                    : IntVec3.Zero;
+                if (!cachedOutputCell.IsValid)
+                {
+                    cachedOutputCell = ComputeOutputCell(Map);
+                }
 
-                IntVec3 cell = Position + offset;
-                return cell.InBounds(Map) ? cell : Position;
+                return cachedOutputCell;
             }
         }
 
@@ -106,65 +148,142 @@ namespace SD.GrayRace.ThingClasses
             base.SpawnSetup(map, respawningAfterLoad);
             powerComp = GetComp<CompPowerTrader>();
             breakdownComp = GetComp<CompBreakdownable>();
+            cachedOutputCell = ComputeOutputCell(map);
+            queuedOutputDirty = true;
+            InvalidateMaterialCountCache();
+
+            if (pendingLoadRefunds != null && pendingLoadRefunds.Count > 0)
+            {
+                for (int i = 0; i < pendingLoadRefunds.Count; i++)
+                {
+                    ThingDefCountClass refund = pendingLoadRefunds[i];
+                    if (refund != null && refund.thingDef != null && refund.count > 0)
+                    {
+                        SpawnStacks(refund.thingDef, refund.count, false);
+                    }
+                }
+
+                pendingLoadRefunds.Clear();
+            }
+
+            wasAutoWorking = false;
+            workTickAccumulator = 0;
+            lastWorkSyncTick = Find.TickManager != null ? Find.TickManager.TicksGame : -1;
+            SyncWorkProgressAndPower(forcePowerRefresh: true);
         }
 
-        public override void UsedThisTick()
+        public override void DeSpawn(DestroyMode mode = DestroyMode.Vanish)
         {
-            base.UsedThisTick();
-            lastManualWorkTick = Find.TickManager.TicksGame;
+            SyncWorkProgressAndPower();
+            wasAutoWorking = false;
+            lastWorkSyncTick = -1;
+            nextCompletionTick = int.MaxValue;
+            workTickAccumulator = 0;
+            cachedOutputCell = IntVec3.Invalid;
+            InvalidateMaterialCountCache();
+            base.DeSpawn(mode);
         }
 
-        protected override void Tick()
+        protected override void TickInterval(int delta)
         {
-            base.Tick();
+            base.TickInterval(delta);
 
             if (!Spawned)
             {
                 return;
             }
 
-            bool autoWorking = false;
-            if (powerComp != null
-                && powerComp.PowerOn
-                && (breakdownComp == null || !breakdownComp.BrokenDown)
-                && tasks.Count > 0)
+            if (tasks.Count == 0)
             {
-                NaniteReconfiguratorTask task = tasks[0];
-                if (task == null || task.material == null)
+                if (wasAutoWorking)
                 {
-                    tasks.RemoveAt(0);
+                    SyncWorkProgressAndPower();
                 }
-                else
+                else if (powerComp != null && !Mathf.Approximately(powerComp.PowerOutput, -IdlePowerConsumption))
                 {
-                    if (task.totalWork <= 0L)
-                    {
-                        task.totalWork = 1L;
-                    }
+                    powerComp.PowerOutput = -IdlePowerConsumption;
+                }
 
-                    task.progressTicks++;
-                    autoWorking = true;
+                return;
+            }
 
-                    if (task.progressTicks >= task.totalWork)
-                    {
-                        tasks.RemoveAt(0);
-                        SpawnNanites(task.outputNanites, true);
-                    }
+            workTickAccumulator += delta;
+            if (workTickAccumulator >= WorkCheckIntervalTicks
+                || (wasAutoWorking && Find.TickManager.TicksGame >= nextCompletionTick))
+            {
+                workTickAccumulator = 0;
+                SyncWorkProgressAndPower();
+            }
+        }
+
+        protected override void ReceiveCompSignal(string signal)
+        {
+            base.ReceiveCompSignal(signal);
+
+            if (signal == CompPowerTrader.PowerTurnedOnSignal
+                || signal == CompPowerTrader.PowerTurnedOffSignal
+                || signal == CompBreakdownable.BreakdownSignal
+                || signal == CompFlickable.FlickedOnSignal
+                || signal == CompFlickable.FlickedOffSignal)
+            {
+                workTickAccumulator = 0;
+                SyncWorkProgressAndPower(forcePowerRefresh: true);
+            }
+        }
+
+        public long GetLiveProgressTicks(NaniteReconfiguratorTask task)
+        {
+            if (task == null)
+            {
+                return 0L;
+            }
+
+            long progress = task.progressTicks;
+            if (task == ActiveTask && wasAutoWorking && lastWorkSyncTick >= 0 && IsAutoWorking && Find.TickManager != null)
+            {
+                int elapsed = Find.TickManager.TicksGame - lastWorkSyncTick;
+                if (elapsed > 0)
+                {
+                    progress += elapsed;
                 }
             }
 
-            bool manualWorking = (breakdownComp == null || !breakdownComp.BrokenDown)
-                && Find.TickManager.TicksGame - lastManualWorkTick <= 1;
-
-            if (powerComp != null)
+            if (task.totalWork > 0L && progress > task.totalWork)
             {
-                powerComp.PowerOutput = !powerComp.PowerOn
-                    ? 0f
-                    : (autoWorking || manualWorking ? -WorkingPowerConsumption : -IdlePowerConsumption);
+                progress = task.totalWork;
             }
+
+            return progress;
+        }
+
+        public float GetLiveProgressPercent(NaniteReconfiguratorTask task)
+        {
+            if (task == null || task.totalWork <= 0L)
+            {
+                return 0f;
+            }
+
+            return Mathf.Clamp01((float)((double)GetLiveProgressTicks(task) / task.totalWork));
+        }
+
+        public long GetLiveRemainingTicks(NaniteReconfiguratorTask task)
+        {
+            if (task == null || task.totalWork <= 0L)
+            {
+                return 0L;
+            }
+
+            long progress = GetLiveProgressTicks(task);
+            return task.totalWork > progress ? task.totalWork - progress : 0L;
         }
 
         public override void ExposeData()
         {
+            if (Scribe.mode == LoadSaveMode.Saving)
+            {
+                SyncWorkProgressAndPower();
+            }
+
             base.ExposeData();
 
             Scribe_Collections.Look(ref tasks, "GR_NaniteReconfigurator_Tasks", LookMode.Deep);
@@ -172,6 +291,7 @@ namespace SD.GrayRace.ThingClasses
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 tasks ??= new List<NaniteReconfiguratorTask>();
+                queuedOutputDirty = true;
 
                 for (int i = tasks.Count - 1; i >= 0; i--)
                 {
@@ -180,7 +300,8 @@ namespace SD.GrayRace.ThingClasses
                     {
                         if (task != null && task.material != null && task.count > 0)
                         {
-                            RefundMaterial(task.material, task.count);
+                            pendingLoadRefunds ??= new List<ThingDefCountClass>();
+                            pendingLoadRefunds.Add(new ThingDefCountClass(task.material, task.count));
                         }
 
                         tasks.RemoveAt(i);
@@ -219,10 +340,25 @@ namespace SD.GrayRace.ThingClasses
             return false;
         }
 
+        public static float GetCachedMass(ThingDef def)
+        {
+            if (def == null)
+            {
+                return 0f;
+            }
+
+            if (!CachedMassByDef.TryGetValue(def, out float mass))
+            {
+                mass = Mathf.Max(0f, def.GetStatValueAbstract(StatDefOf.Mass));
+                CachedMassByDef[def] = mass;
+            }
+
+            return mass;
+        }
+
         public bool CanDecompose(ThingDef def)
         {
-            return HasMetallicStuffCategory(def)
-                && def.GetStatValueAbstract(StatDefOf.Mass) > 0f;
+            return HasMetallicStuffCategory(def) && GetCachedMass(def) > 0f;
         }
 
         /// <summary>只看质量：总质量 / 0.1kg，四舍五入为整数个灰潮源质。</summary>
@@ -233,7 +369,7 @@ namespace SD.GrayRace.ThingClasses
                 return 0;
             }
 
-            float mass = Mathf.Max(0f, def.GetStatValueAbstract(StatDefOf.Mass));
+            float mass = GetCachedMass(def);
             double output = mass * count * (double)NanitesPerKilogram;
             if (output <= 0.0)
             {
@@ -265,7 +401,7 @@ namespace SD.GrayRace.ThingClasses
             return (long)Math.Ceiling(ticks);
         }
 
-        /// <summary>地图上可用（未禁用）的材料数量，与扣除逻辑保持一致。</summary>
+        /// <summary>殖民地储存区内可用（未禁用）的材料数量，与扣除逻辑保持一致，带短时缓存。</summary>
         public int CountMaterialOnMap(ThingDef def)
         {
             if (Map == null || def == null)
@@ -273,23 +409,26 @@ namespace SD.GrayRace.ThingClasses
                 return 0;
             }
 
-            int frame = Time.frameCount;
-            if (frame != cachedMaterialCountFrame)
+            float now = Time.realtimeSinceStartup;
+            if (cachedMaterialCountMap != Map
+                || cachedMaterialCountTime < 0f
+                || now - cachedMaterialCountTime >= MaterialCountCacheIntervalSeconds)
             {
                 cachedMaterialCounts.Clear();
-                cachedMaterialCountFrame = frame;
+                cachedMaterialCountMap = Map;
+                cachedMaterialCountTime = now;
             }
 
             if (!cachedMaterialCounts.TryGetValue(def, out int count))
             {
-                count = CountMaterialOnMapRaw(def);
+                count = CountMaterialInStorageRaw(def);
                 cachedMaterialCounts[def] = count;
             }
 
             return count;
         }
 
-        private int CountMaterialOnMapRaw(ThingDef def)
+        private int CountMaterialInStorageRaw(ThingDef def)
         {
             if (Map == null || def == null)
             {
@@ -297,17 +436,18 @@ namespace SD.GrayRace.ThingClasses
             }
 
             List<Thing> things = Map.listerThings.ThingsOfDef(def);
+            int thingCount = things.Count;
+            if (thingCount == 0)
+            {
+                return 0;
+            }
+
             Faction player = Faction.OfPlayer;
             int count = 0;
-            for (int i = 0; i < things.Count; i++)
+            for (int i = 0; i < thingCount; i++)
             {
                 Thing thing = things[i];
-                if (!thing.Spawned || thing.Destroyed)
-                {
-                    continue;
-                }
-
-                if (player != null && thing.IsForbidden(player))
+                if (!IsAvailableInColonyStorage(thing, player))
                 {
                     continue;
                 }
@@ -340,13 +480,14 @@ namespace SD.GrayRace.ThingClasses
                 return false;
             }
 
-            if (CountMaterialOnMap(material) < count)
+            if (CountMaterialInStorageRaw(material) < count)
             {
+                InvalidateMaterialCountCache();
                 failReasonKey = "GR_NaniteReconfigurator_NotEnoughMaterial";
                 return false;
             }
 
-            int removed = RemoveMaterialFromMap(material, count);
+            int removed = RemoveMaterialFromStorage(material, count);
             InvalidateMaterialCountCache();
             if (removed < count)
             {
@@ -355,6 +496,7 @@ namespace SD.GrayRace.ThingClasses
                 return false;
             }
 
+            bool wasEmpty = tasks.Count == 0;
             tasks.Add(new NaniteReconfiguratorTask
             {
                 material = material,
@@ -363,47 +505,64 @@ namespace SD.GrayRace.ThingClasses
                 totalWork = GetTaskWorkTicks(count),
                 progressTicks = 0L
             });
+            queuedOutputDirty = true;
+
+            if (wasEmpty)
+            {
+                workTickAccumulator = 0;
+                SyncWorkProgressAndPower(forcePowerRefresh: true);
+            }
 
             return true;
         }
 
-        private int RemoveMaterialFromMap(ThingDef def, int amount)
+        private int RemoveMaterialFromStorage(ThingDef def, int amount)
         {
             if (def == null || amount <= 0 || Map == null)
             {
                 return 0;
             }
 
-            List<Thing> things = new List<Thing>(Map.listerThings.ThingsOfDef(def));
+            List<Thing> source = Map.listerThings.ThingsOfDef(def);
+            if (source.Count == 0)
+            {
+                return 0;
+            }
+
+            TmpRemovalBuffer.Clear();
+            TmpRemovalBuffer.AddRange(source);
+
             Faction player = Faction.OfPlayer;
             int remaining = amount;
 
-            for (int i = things.Count - 1; i >= 0 && remaining > 0; i--)
+            try
             {
-                Thing thing = things[i];
-                if (!thing.Spawned || thing.Destroyed)
+                for (int i = TmpRemovalBuffer.Count - 1; i >= 0 && remaining > 0; i--)
                 {
-                    continue;
-                }
+                    Thing thing = TmpRemovalBuffer[i];
+                    if (!IsAvailableInColonyStorage(thing, player))
+                    {
+                        continue;
+                    }
 
-                if (player != null && thing.IsForbidden(player))
-                {
-                    continue;
-                }
+                    int take = Mathf.Min(remaining, thing.stackCount);
+                    if (take <= 0)
+                    {
+                        continue;
+                    }
 
-                int take = Mathf.Min(remaining, thing.stackCount);
-                if (take <= 0)
-                {
-                    continue;
-                }
+                    Thing split = thing.SplitOff(take);
+                    if (split != null)
+                    {
+                        split.Destroy(DestroyMode.Vanish);
+                    }
 
-                Thing split = thing.SplitOff(take);
-                if (split != null)
-                {
-                    split.Destroy(DestroyMode.Vanish);
+                    remaining -= take;
                 }
-
-                remaining -= take;
+            }
+            finally
+            {
+                TmpRemovalBuffer.Clear();
             }
 
             return amount - remaining;
@@ -411,9 +570,26 @@ namespace SD.GrayRace.ThingClasses
 
         public void CancelTask(NaniteReconfiguratorTask task)
         {
-            if (task != null && tasks.Remove(task))
+            if (task == null)
             {
-                RefundMaterial(task.material, task.count);
+                return;
+            }
+
+            bool wasHead = tasks.Count > 0 && tasks[0] == task;
+            if (!tasks.Remove(task))
+            {
+                return;
+            }
+
+            queuedOutputDirty = true;
+            RefundMaterial(task.material, task.count);
+
+            if (wasHead)
+            {
+                wasAutoWorking = false;
+                workTickAccumulator = 0;
+                lastWorkSyncTick = Find.TickManager != null ? Find.TickManager.TicksGame : -1;
+                SyncWorkProgressAndPower(forcePowerRefresh: true);
             }
         }
 
@@ -427,17 +603,22 @@ namespace SD.GrayRace.ThingClasses
 
             NaniteReconfiguratorTask task = tasks[0];
             tasks.RemoveAt(0);
-            if (task == null || task.material == null)
+            queuedOutputDirty = true;
+
+            if (task != null && task.material != null)
             {
-                return true;
+                if (task.outputNanites <= 0)
+                {
+                    task.outputNanites = GetOutputNanites(task.material, task.count);
+                }
+
+                SpawnNanites(task.outputNanites, true);
             }
 
-            if (task.outputNanites <= 0)
-            {
-                task.outputNanites = GetOutputNanites(task.material, task.count);
-            }
-
-            SpawnNanites(task.outputNanites, true);
+            wasAutoWorking = false;
+            workTickAccumulator = 0;
+            lastWorkSyncTick = Find.TickManager != null ? Find.TickManager.TicksGame : -1;
+            SyncWorkProgressAndPower(forcePowerRefresh: true);
             return true;
         }
 
@@ -447,11 +628,149 @@ namespace SD.GrayRace.ThingClasses
             int completed = 0;
             while (tasks.Count > 0)
             {
-                DebugCompleteCurrentTask();
+                NaniteReconfiguratorTask task = tasks[0];
+                tasks.RemoveAt(0);
                 completed++;
+
+                if (task != null && task.material != null)
+                {
+                    if (task.outputNanites <= 0)
+                    {
+                        task.outputNanites = GetOutputNanites(task.material, task.count);
+                    }
+
+                    SpawnNanites(task.outputNanites, true);
+                }
+            }
+
+            if (completed > 0)
+            {
+                queuedOutputDirty = true;
+                wasAutoWorking = false;
+                workTickAccumulator = 0;
+                lastWorkSyncTick = Find.TickManager != null ? Find.TickManager.TicksGame : -1;
+                SyncWorkProgressAndPower(forcePowerRefresh: true);
             }
 
             return completed;
+        }
+
+        private void SyncWorkProgressAndPower(bool forcePowerRefresh = false)
+        {
+            if (!Spawned || Find.TickManager == null)
+            {
+                wasAutoWorking = false;
+                lastWorkSyncTick = -1;
+                nextCompletionTick = int.MaxValue;
+                return;
+            }
+
+            int now = Find.TickManager.TicksGame;
+            if (wasAutoWorking && lastWorkSyncTick >= 0 && now > lastWorkSyncTick)
+            {
+                AdvanceActiveTasks(now - lastWorkSyncTick);
+            }
+
+            lastWorkSyncTick = now;
+
+            while (tasks.Count > 0 && (tasks[0] == null || tasks[0].material == null))
+            {
+                tasks.RemoveAt(0);
+                queuedOutputDirty = true;
+            }
+
+            bool powerOn = powerComp != null && powerComp.PowerOn;
+            bool brokenDown = breakdownComp != null && breakdownComp.BrokenDown;
+            bool autoWorking = powerOn && !brokenDown && tasks.Count > 0;
+            wasAutoWorking = autoWorking;
+
+            if (autoWorking)
+            {
+                NaniteReconfiguratorTask active = tasks[0];
+                if (active.totalWork <= 0L)
+                {
+                    active.totalWork = 1L;
+                }
+
+                long remaining = active.RemainingTicks;
+                nextCompletionTick = remaining >= int.MaxValue - now ? int.MaxValue : now + (int)remaining;
+            }
+            else
+            {
+                nextCompletionTick = int.MaxValue;
+            }
+
+            if (powerComp != null)
+            {
+                float targetPower = autoWorking ? -WorkingPowerConsumption : -IdlePowerConsumption;
+                if (forcePowerRefresh || !Mathf.Approximately(powerComp.PowerOutput, targetPower))
+                {
+                    powerComp.PowerOutput = targetPower;
+                }
+            }
+        }
+
+        private void AdvanceActiveTasks(long elapsed)
+        {
+            while (elapsed > 0L && tasks.Count > 0)
+            {
+                NaniteReconfiguratorTask task = tasks[0];
+                if (task == null || task.material == null)
+                {
+                    tasks.RemoveAt(0);
+                    queuedOutputDirty = true;
+                    continue;
+                }
+
+                if (task.totalWork <= 0L)
+                {
+                    task.totalWork = 1L;
+                }
+
+                long remaining = task.totalWork - task.progressTicks;
+                if (remaining <= 0L || elapsed >= remaining)
+                {
+                    if (remaining > 0L)
+                    {
+                        elapsed -= remaining;
+                    }
+
+                    tasks.RemoveAt(0);
+                    queuedOutputDirty = true;
+                    SpawnNanites(task.outputNanites, true);
+                }
+                else
+                {
+                    task.progressTicks += elapsed;
+                    elapsed = 0L;
+                }
+            }
+        }
+
+        private IntVec3 ComputeOutputCell(Map map)
+        {
+            if (map == null)
+            {
+                return IntVec3.Invalid;
+            }
+
+            DefModExtension_NaniteReconfiguratorOutput output =
+                def.GetModExtension<DefModExtension_NaniteReconfiguratorOutput>();
+            IntVec3 offset = output != null
+                ? output.outputOffset.RotatedBy(Rotation)
+                : IntVec3.Zero;
+
+            IntVec3 cell = Position + offset;
+            return cell.InBounds(map) ? cell : Position;
+        }
+
+        private static bool IsAvailableInColonyStorage(Thing thing, Faction player)
+        {
+            return thing != null
+                && thing.Spawned
+                && !thing.Destroyed
+                && thing.IsInAnyStorage()
+                && (player == null || !thing.IsForbidden(player));
         }
 
         private void RefundMaterial(ThingDef def, int count)
@@ -488,10 +807,11 @@ namespace SD.GrayRace.ThingClasses
                 FleckMaker.ThrowDustPuff(outputCell, Map, 1.5f);
             }
 
+            int stackLimit = Mathf.Max(1, def.stackLimit);
             int remaining = totalItems;
             while (remaining > 0)
             {
-                int stackCount = Mathf.Min(remaining, Mathf.Max(1, def.stackLimit));
+                int stackCount = Mathf.Min(remaining, stackLimit);
                 Thing thing = ThingMaker.MakeThing(def);
                 thing.stackCount = stackCount;
 
@@ -504,11 +824,14 @@ namespace SD.GrayRace.ThingClasses
 
                 remaining -= stackCount;
             }
+
+            InvalidateMaterialCountCache();
         }
 
-        private void InvalidateMaterialCountCache()
+        public void InvalidateMaterialCountCache()
         {
-            cachedMaterialCountFrame = -1;
+            cachedMaterialCountTime = -1f;
+            cachedMaterialCountMap = null;
             cachedMaterialCounts.Clear();
         }
 
@@ -526,6 +849,8 @@ namespace SD.GrayRace.ThingClasses
                 }
 
                 tasks.Clear();
+                queuedOutputDirty = true;
+                wasAutoWorking = false;
             }
 
             base.Destroy(mode);

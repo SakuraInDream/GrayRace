@@ -4,7 +4,7 @@
   <!-- ================ Melee ================ -->
 
   <Operation Class="PatchOperationReplace">
-    <xpath>Defs/ThingDef[ defName="GR_RailPDW" or defName="GR_RailShotgun" or defName="GR_RailAssaultRifle" or defName="GR_RailMachinegun" or defName="GR_RailSniperRifle" or defName="GR_RailCannon"
+    <xpath>Defs/ThingDef[ defName="GR_RailPDW" or defName="GR_RailShotgun" or defName="GR_RailAssaultRifle" or defName="GR_RailMachinegun" or defName="GR_RailSniperRifle" or defName="GR_RailCannon" or defName="GR_RailGrendeLauncher"
         ]/tools</xpath>
     <value>
       <tools>
@@ -61,7 +61,7 @@
       <recoilAmount>1.1</recoilAmount>
       <verbClass>CombatExtended.Verb_ShootCE</verbClass>
       <hasStandardCommand>true</hasStandardCommand>
-      <defaultProjectile>Bullet_4mmRailgun_GR</defaultProjectile>
+      <defaultProjectile>Bullet_6mmRailgun_GR</defaultProjectile>
       <warmupTime>0.4</warmupTime>
       <burstShotCount>8</burstShotCount>
       <ticksBetweenBurstShots>3</ticksBetweenBurstShots>
@@ -118,6 +118,45 @@
     <FireModes>
       <aimedBurstShotCount>3</aimedBurstShotCount>
       <aiUseBurstMode>TRUE</aiUseBurstMode>
+      <aiAimMode>Snapshot</aiAimMode>
+    </FireModes>
+  </Operation>
+
+  <!--磁轨发射器（彗星）-->
+
+  <Operation Class="CombatExtended.PatchOperationMakeGunCECompatible">
+    <defName>GR_RailGrendeLauncher</defName>
+    <statBases>
+      <SightsEfficiency>1</SightsEfficiency>
+      <ShotSpread>0.2</ShotSpread>
+      <SwayFactor>0.8</SwayFactor>
+      <Bulk>6</Bulk>
+      <Mass>6</Mass>
+      <RangedWeapon_Cooldown>0.4</RangedWeapon_Cooldown>
+    </statBases>
+    <Properties>
+      <recoilAmount>1.1</recoilAmount>
+      <verbClass>CombatExtended.Verb_ShootCE</verbClass>
+      <hasStandardCommand>true</hasStandardCommand>
+      <defaultProjectile>Bullet_GR_RailGrenade_HE</defaultProjectile>
+      <warmupTime>0.6</warmupTime>
+      <burstShotCount>1</burstShotCount>
+      <ticksBetweenBurstShots>30</ticksBetweenBurstShots>
+      <range>36</range>
+      <soundCast>GR_RailShotGunShoot</soundCast>
+      <soundCastTail>GunTail_Heavy</soundCastTail>
+      <muzzleFlashScale>9</muzzleFlashScale>
+      <targetParams>
+          <canTargetLocations>true</canTargetLocations>
+        </targetParams>
+    </Properties>
+    <AmmoUser>
+      <magazineSize>6</magazineSize>
+      <reloadTime>2</reloadTime>
+      <reloadOneAtATime>true</reloadOneAtATime>
+      <ammoSet>AmmoSet_GrendeRail</ammoSet>
+    </AmmoUser>
+    <FireModes>
       <aiAimMode>Snapshot</aiAimMode>
     </FireModes>
   </Operation>
